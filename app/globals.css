@@ -1,4 +1,6 @@
-@import "tailwindcss";
+@import "../node_modules/tailwindcss/index.css";
+
+
 
 :root {
   --background: #ffffff;
