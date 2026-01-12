@@ -1,29 +1,10 @@
 import { NextResponse } from "next/server";
-import { promises as fs } from "fs";
-import path from "path";
+import { createClient } from "@supabase/supabase-js";
 
-type FeedbackRecord = {
-  id: string;
-  message: string;
-  createdAt: string;
-  userAgent?: string | null;
-};
-
-const DATA_DIR = path.join(process.cwd(), "data");
-const FILE_PATH = path.join(DATA_DIR, "feedback.json");
-
-// Simple protection for reading feedback:
-// set ADMIN_TOKEN in .env.local (example below)
-const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
-
-async function ensureDataFile() {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  try {
-    await fs.access(FILE_PATH);
-  } catch {
-    await fs.writeFile(FILE_PATH, JSON.stringify([], null, 2), "utf-8");
-  }
-}
+const supabase = createClient(
+  process.env.SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
 
 export async function POST(req: Request) {
   try {
@@ -31,52 +12,24 @@ export async function POST(req: Request) {
 
     const message = typeof body?.message === "string" ? body.message.trim() : "";
     if (!message) {
-      return NextResponse.json(
-        { message: "Feedback message is required." },
-        { status: 400 }
-      );
+      return NextResponse.json({ message: "Feedback message is required." }, { status: 400 });
     }
 
-    await ensureDataFile();
+    const { error } = await supabase.from("feedback").insert([
+      {
+        message,
+        user_agent: req.headers.get("user-agent"),
+      },
+    ]);
 
-    const existingRaw = await fs.readFile(FILE_PATH, "utf-8");
-    const existing: FeedbackRecord[] = JSON.parse(existingRaw || "[]");
-
-    const record: FeedbackRecord = {
-      id: crypto.randomUUID(),
-      message,
-      createdAt: new Date().toISOString(),
-      userAgent: req.headers.get("user-agent"),
-    };
-
-    existing.unshift(record);
-    await fs.writeFile(FILE_PATH, JSON.stringify(existing, null, 2), "utf-8");
+    if (error) {
+      console.error("Supabase insert error:", error);
+      return NextResponse.json({ message: "Database error" }, { status: 500 });
+    }
 
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Feedback POST error:", err);
-    return NextResponse.json({ message: "Server error" }, { status: 500 });
-  }
-}
-
-export async function GET(req: Request) {
-  try {
-    // Require token to read feedback
-    // Call like: /api/feedback?token=YOUR_TOKEN
-    const url = new URL(req.url);
-    const token = url.searchParams.get("token");
-
-    if (!ADMIN_TOKEN || token !== ADMIN_TOKEN) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-    }
-
-    await ensureDataFile();
-    const raw = await fs.readFile(FILE_PATH, "utf-8");
-    const data: FeedbackRecord[] = JSON.parse(raw || "[]");
-
-    return NextResponse.json({ ok: true, count: data.length, data });
-  } catch (err) {
-    console.error("Feedback GET error:", err);
     return NextResponse.json({ message: "Server error" }, { status: 500 });
   }
 }
