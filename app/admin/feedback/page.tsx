@@ -1,5 +1,6 @@
 // app/admin/feedback/page.tsx
 import Link from "next/link";
+import LogoutButton from "./LogoutButton";
 
 type FeedbackRecord = {
   id: string;
@@ -28,7 +29,9 @@ export default async function AdminFeedbackPage() {
           Missing <code>ADMIN_TOKEN</code>. Add it to <code>.env.local</code> (and Vercel env vars),
           then restart.
         </p>
-        <Link href="/end"><button style={{ marginTop: 12, padding: "10px 14px", cursor: "pointer" }}>Back</button></Link>
+        <Link href="/end">
+          <button style={{ marginTop: 12, padding: "10px 14px", cursor: "pointer" }}>Back</button>
+        </Link>
       </main>
     );
   }
@@ -59,6 +62,7 @@ export default async function AdminFeedbackPage() {
         <div style={{ marginTop: 14, display: "flex", gap: 10 }}>
           <Link href="/"><button style={{ padding: "10px 14px", cursor: "pointer" }}>Home</button></Link>
           <Link href="/end"><button style={{ padding: "10px 14px", cursor: "pointer" }}>End</button></Link>
+          <LogoutButton />
         </div>
       </main>
     );
@@ -77,6 +81,7 @@ export default async function AdminFeedbackPage() {
         <div style={{ display: "flex", gap: 10 }}>
           <Link href="/"><button style={{ padding: "10px 14px", cursor: "pointer" }}>Home</button></Link>
           <Link href="/end"><button style={{ padding: "10px 14px", cursor: "pointer" }}>End Page</button></Link>
+          <LogoutButton />
         </div>
       </div>
 
@@ -118,4 +123,3 @@ export default async function AdminFeedbackPage() {
     </main>
   );
 }
-
