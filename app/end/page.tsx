@@ -1,13 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 const FEEDBACK_FLAG = "deependLite.feedbackSubmitted";
 
-// put your real links/handles here
 const SOCIAL = {
   tiktok: "https://www.tiktok.com/@underthesurfacewitkai",
-  instagram: "https://www.instagram.com/underthesurfacewitkai",
+  instagram: "https://www.instagram.com/deependthegame",
 };
 
 export default function EndPage() {
@@ -27,13 +27,11 @@ export default function EndPage() {
 
   useEffect(() => {
     if (!modalOpen) return;
-    // focus the textarea when modal opens
     const t = setTimeout(() => textareaRef.current?.focus(), 0);
     return () => clearTimeout(t);
   }, [modalOpen]);
 
   useEffect(() => {
-    // ESC closes the modal
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape" && modalOpen && !saving) {
         setModalOpen(false);
@@ -45,11 +43,10 @@ export default function EndPage() {
   }, [modalOpen, saving]);
 
   const challenge = useMemo(() => {
-    // You can swap this text any time — it’s just a good “Deep End”-ish prompt.
     return {
       title: "One-Minute Deep End Challenge",
       body:
-        "Pick the card that made you hesitate. Say the honest version out loud — then say the version you *usually* perform. Notice the gap. That gap is the whole game.",
+        "Pick the card that made you hesitate. Say the honest version out loud — then say the version you usually perform. Notice the gap. That gap is the whole game.",
     };
   }, []);
 
@@ -84,9 +81,8 @@ export default function EndPage() {
       localStorage.setItem(FEEDBACK_FLAG, "1");
       setHasSubmitted(true);
       setModalOpen(false);
+      setMessage("");
       setJustThanks(true);
-
-      // optional: clear the thanks after a bit
       setTimeout(() => setJustThanks(false), 2500);
     } catch (e: any) {
       setError(e?.message ?? "Something went wrong.");
@@ -98,60 +94,136 @@ export default function EndPage() {
   return (
     <main
       style={{
-        padding: 24,
-        maxWidth: 760,
+        padding: 16,
+        maxWidth: 720,
         margin: "0 auto",
         fontFamily: "system-ui",
       }}
     >
-      <h1 style={{ margin: 0 }}>Thanks for playing.</h1>
-      <p style={{ marginTop: 10, opacity: 0.85 }}>
-        You just ran a live compatibility + comprehension test. That’s spicy.
-      </p>
+      {/* Header */}
+      <header style={{ marginTop: 8 }}>
+        <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.1 }}>
+          Thanks for playing.
+        </h1>
+        <p style={{ marginTop: 10, opacity: 0.85, lineHeight: 1.5 }}>
+          You just ran a live compatibility + comprehension test. That’s spicy.
+        </p>
+      </header>
 
+      {/* Challenge Card */}
       <section
         style={{
-          marginTop: 16,
-          padding: 16,
-          border: "1px solid rgba(0,0,0,0.15)",
-          borderRadius: 12,
+          marginTop: 14,
+          padding: 14,
+          border: "1px solid rgba(0,0,0,0.12)",
+          borderRadius: 14,
+          background: "rgba(0,0,0,0.03)",
         }}
       >
-        <div style={{ fontSize: 12, opacity: 0.7 }}>{challenge.title}</div>
-        <p style={{ marginTop: 10, fontSize: 16, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 12, opacity: 0.7, letterSpacing: 0.2 }}>
+          {challenge.title}
+        </div>
+        <p style={{ marginTop: 10, fontSize: 16, lineHeight: 1.55 }}>
           {challenge.body}
         </p>
       </section>
 
-      <section style={{ marginTop: 16 }}>
-        <div style={{ fontSize: 12, opacity: 0.7 }}>Socials</div>
-        <div style={{ marginTop: 10, display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <a href={SOCIAL.tiktok} target="_blank" rel="noreferrer">
-            <button style={{ padding: "10px 14px", cursor: "pointer" }}>
-              TikTok
-            </button>
-          </a>
-          <a href={SOCIAL.instagram} target="_blank" rel="noreferrer">
-            <button style={{ padding: "10px 14px", cursor: "pointer" }}>
-              Instagram
-            </button>
-          </a>
-        </div>
-      </section>
+      {/* Primary Actions (mobile-first = stacked, full width) */}
+      <section style={{ marginTop: 14, display: "grid", gap: 10 }}>
+        <Link href="/play" style={{ textDecoration: "none" }}>
+          <button
+            style={{
+              width: "100%",
+              padding: "14px 16px",
+              cursor: "pointer",
+              borderRadius: 14,
+              border: "1px solid rgba(0,0,0,0.18)",
+              fontWeight: 600,
+            }}
+          >
+            Play Again
+          </button>
+        </Link>
 
-      <section style={{ marginTop: 18 }}>
         {!hasSubmitted ? (
           <button
             onClick={openFeedback}
-            style={{ padding: "12px 16px", cursor: "pointer" }}
+            style={{
+              width: "100%",
+              padding: "14px 16px",
+              cursor: "pointer",
+              borderRadius: 14,
+              border: "1px solid rgba(0,0,0,0.18)",
+              background: "rgba(0,0,0,0.06)",
+              fontWeight: 600,
+            }}
           >
             Leave Feedback
           </button>
         ) : (
-          <div style={{ opacity: 0.85 }}>
+          <div
+            style={{
+              padding: "12px 14px",
+              borderRadius: 14,
+              border: "1px solid rgba(0,0,0,0.12)",
+              background: "rgba(0,0,0,0.03)",
+              opacity: 0.9,
+            }}
+          >
             {justThanks ? "Feedback received. 🖤" : "Feedback received."}
           </div>
         )}
+      </section>
+
+      {/* Socials */}
+      <section style={{ marginTop: 16 }}>
+        <div style={{ fontSize: 12, opacity: 0.7 }}>Socials</div>
+
+        <div
+          style={{
+            marginTop: 10,
+            display: "grid",
+            gap: 10,
+          }}
+        >
+          <a
+            href={SOCIAL.tiktok}
+            target="_blank"
+            rel="noreferrer"
+            style={{ textDecoration: "none" }}
+          >
+            <button
+              style={{
+                width: "100%",
+                padding: "14px 16px",
+                cursor: "pointer",
+                borderRadius: 14,
+                border: "1px solid rgba(0,0,0,0.18)",
+              }}
+            >
+              TikTok
+            </button>
+          </a>
+
+          <a
+            href={SOCIAL.instagram}
+            target="_blank"
+            rel="noreferrer"
+            style={{ textDecoration: "none" }}
+          >
+            <button
+              style={{
+                width: "100%",
+                padding: "14px 16px",
+                cursor: "pointer",
+                borderRadius: 14,
+                border: "1px solid rgba(0,0,0,0.18)",
+              }}
+            >
+              Instagram
+            </button>
+          </a>
+        </div>
       </section>
 
       {/* MODAL */}
@@ -161,7 +233,6 @@ export default function EndPage() {
           aria-modal="true"
           aria-label="Leave feedback"
           onMouseDown={(e) => {
-            // click outside closes (but not while saving)
             if (saving) return;
             if (e.target === e.currentTarget) {
               setModalOpen(false);
@@ -171,20 +242,21 @@ export default function EndPage() {
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(0,0,0,0.55)",
+            background: "rgba(0,0,0,0.60)",
             display: "grid",
-            placeItems: "center",
-            padding: 16,
+            placeItems: "end center", // mobile-friendly: bottom sheet vibe
+            padding: 12,
             zIndex: 50,
           }}
         >
           <div
             style={{
-              width: "min(680px, 100%)",
-              background: "grey",
-              borderRadius: 14,
-              padding: 16,
+              width: "min(720px, 100%)",
+              background: "white",
+              borderRadius: 18,
+              padding: 14,
               boxShadow: "0 18px 60px rgba(0,0,0,0.35)",
+              marginBottom: 8,
             }}
           >
             <div
@@ -202,13 +274,19 @@ export default function EndPage() {
                   setModalOpen(false);
                   setError(null);
                 }}
-                style={{ padding: "8px 10px", cursor: "pointer" }}
+                style={{
+                  padding: "10px 12px",
+                  cursor: "pointer",
+                  borderRadius: 12,
+                  border: "1px solid rgba(0,0,0,0.18)",
+                  background: "rgba(0,0,0,0.04)",
+                }}
               >
                 Close
               </button>
             </div>
 
-            <p style={{ marginTop: 10, opacity: 0.85 }}>
+            <p style={{ marginTop: 10, opacity: 0.85, lineHeight: 1.45 }}>
               What should be better? What hit? What felt confusing?
             </p>
 
@@ -222,22 +300,39 @@ export default function EndPage() {
                 width: "100%",
                 marginTop: 10,
                 padding: 12,
-                borderRadius: 12,
-                border: "1px solid rgba(0,0,0,0.2)",
+                borderRadius: 14,
+                border: "1px solid rgba(0,0,0,0.18)",
                 fontFamily: "inherit",
-                fontSize: 14,
+                fontSize: 16, // mobile-friendly (prevents iOS zoom sometimes)
                 resize: "vertical",
               }}
               disabled={saving}
             />
 
-            {error ? <p style={{ marginTop: 10 }}>{error}</p> : null}
+            {error ? (
+              <p style={{ marginTop: 10, color: "crimson", lineHeight: 1.4 }}>
+                {error}
+              </p>
+            ) : null}
 
-            <div style={{ marginTop: 12, display: "flex", gap: 10 }}>
+            <div
+              style={{
+                marginTop: 12,
+                display: "grid",
+                gap: 10,
+              }}
+            >
               <button
                 onClick={submitFeedback}
                 disabled={saving}
-                style={{ padding: "12px 16px", cursor: "pointer" }}
+                style={{
+                  width: "100%",
+                  padding: "14px 16px",
+                  cursor: "pointer",
+                  borderRadius: 14,
+                  border: "1px solid rgba(0,0,0,0.18)",
+                  fontWeight: 700,
+                }}
               >
                 {saving ? "Sending..." : "Send"}
               </button>
@@ -248,11 +343,24 @@ export default function EndPage() {
                   setModalOpen(false);
                   setError(null);
                 }}
-                style={{ padding: "12px 16px", cursor: "pointer", opacity: 0.9 }}
+                style={{
+                  width: "100%",
+                  padding: "14px 16px",
+                  cursor: "pointer",
+                  borderRadius: 14,
+                  border: "1px solid rgba(0,0,0,0.18)",
+                  background: "rgba(0,0,0,0.04)",
+                  opacity: 0.95,
+                }}
                 disabled={saving}
               >
                 Cancel
               </button>
+            </div>
+
+            {/* tiny helper */}
+            <div style={{ marginTop: 10, fontSize: 12, opacity: 0.6 }}>
+              Tip: you can be brutal. I can take it.
             </div>
           </div>
         </div>
