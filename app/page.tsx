@@ -2,43 +2,26 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <main
-      style={{
-        minHeight: "100dvh",
-        padding: 16,
-        paddingBottom: 28,
-        fontFamily: "system-ui",
-        background: "#0b0b0b",
-        color: "white",
-      }}
-    >
-      <div style={{ maxWidth: 520, margin: "0 auto" }}>
-        <header style={{ paddingTop: 12 }}>
-          <div style={{ fontSize: 12, opacity: 0.75, letterSpacing: 0.6 }}>
+    <main className="min-h-dvh bg-[#0b0b0b] px-4 pb-10 pt-6 text-white">
+      <div className="mx-auto w-full max-w-xl">
+        <header className="pt-2">
+          <div className="text-xs tracking-[0.18em] opacity-70">
             DEEP END (LITE)
           </div>
 
-          <h1 style={{ margin: "10px 0 0", fontSize: 34, lineHeight: 1.05 }}>
+          <h1 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight">
             A card pull that tells on you.
           </h1>
 
-          <p style={{ marginTop: 12, opacity: 0.88, lineHeight: 1.45, fontSize: 15 }}>
-            Pick a category. Pull a random prompt. Answer out loud or type it in Notes.
-            Keep going until you hit something real.
+          <p className="mt-4 text-[15px] leading-relaxed opacity-90">
+            Pick a category. Pull a random prompt. Answer out loud or type it in
+            Notes. Keep going until you hit something real.
           </p>
         </header>
 
-        <section
-          style={{
-            marginTop: 18,
-            padding: 14,
-            borderRadius: 16,
-            border: "1px solid rgba(255,255,255,0.14)",
-            background: "rgba(255,255,255,0.06)",
-          }}
-        >
-          <div style={{ fontSize: 12, opacity: 0.7 }}>How to play</div>
-          <ol style={{ margin: "10px 0 0", paddingLeft: 18, lineHeight: 1.5, opacity: 0.92 }}>
+        <section className="mt-6 rounded-2xl border border-white/15 bg-white/5 p-4">
+          <div className="text-xs opacity-70">How to play</div>
+          <ol className="mt-3 list-decimal space-y-1 pl-5 text-[15px] leading-relaxed opacity-90">
             <li>Choose a category.</li>
             <li>Read the card.</li>
             <li>Answer honestly (or notice what you avoid).</li>
@@ -46,45 +29,27 @@ export default function Home() {
           </ol>
         </section>
 
-        <section style={{ marginTop: 16, display: "grid", gap: 10 }}>
-          <Link href="/play" style={{ textDecoration: "none" }}>
+        <section className="mt-5 grid gap-3">
+          <Link href="/play" className="block">
             <button
-              style={{
-                width: "100%",
-                padding: "16px 16px",
-                borderRadius: 16,
-                border: "1px solid rgba(255,255,255,0.16)",
-                background: "white",
-                color: "#0b0b0b",
-                cursor: "pointer",
-                fontSize: 16,
-                fontWeight: 700,
-              }}
+              type="button"
+              className="w-full rounded-2xl bg-white px-5 py-4 text-base font-semibold text-[#0b0b0b] active:scale-[0.99]"
             >
               Start
             </button>
           </Link>
 
-          <Link href="/end" style={{ textDecoration: "none" }}>
+          <Link href="/end" className="block">
             <button
-              style={{
-                width: "100%",
-                padding: "14px 16px",
-                borderRadius: 16,
-                border: "1px solid rgba(255,255,255,0.16)",
-                background: "transparent",
-                color: "rgba(255,255,255,0.9)",
-                cursor: "pointer",
-                fontSize: 15,
-                fontWeight: 650,
-              }}
+              type="button"
+              className="w-full rounded-2xl border border-white/20 bg-transparent px-5 py-4 text-[15px] font-semibold text-white/90 active:scale-[0.99]"
             >
               See the challenge + socials
             </button>
           </Link>
         </section>
 
-        <footer style={{ marginTop: 18, fontSize: 12, opacity: 0.7, lineHeight: 1.4 }}>
+        <footer className="mt-6 text-xs leading-relaxed opacity-70">
           Heads up: this is a “lite” build—fast, simple, and a little ruthless.
         </footer>
       </div>

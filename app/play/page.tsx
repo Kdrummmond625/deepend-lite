@@ -11,74 +11,36 @@ const CATEGORIES = [
 
 export default function PlayPage() {
   return (
-    <main
-      style={{
-        minHeight: "100dvh",
-        padding: 16,
-        paddingBottom: 28,
-        fontFamily: "system-ui",
-        background: "#0b0b0b",
-        color: "white",
-      }}
-    >
-      <div style={{ maxWidth: 520, margin: "0 auto" }}>
-        <header style={{ paddingTop: 8 }}>
-          <div style={{ fontSize: 12, opacity: 0.75, letterSpacing: 0.6 }}>
+    <main className="min-h-dvh bg-[#0b0b0b] px-4 pb-10 pt-6 text-white">
+      <div className="mx-auto w-full max-w-xl">
+        <header className="pt-2">
+          <div className="text-xs tracking-[0.18em] opacity-70">
             DEEP END (LITE)
           </div>
-          <h1 style={{ margin: "8px 0 0", fontSize: 28, lineHeight: 1.1 }}>
+
+          <h1 className="mt-3 text-3xl font-semibold leading-[1.1] tracking-tight">
             Choose a category
           </h1>
-          <p style={{ marginTop: 10, opacity: 0.85, lineHeight: 1.4 }}>
+
+          <p className="mt-3 text-[15px] leading-relaxed opacity-90">
             Pick one. Get a random card. Stay honest.
           </p>
         </header>
 
-        <section style={{ marginTop: 16, display: "grid", gap: 12 }}>
+        <section className="mt-5 grid gap-3">
           {CATEGORIES.map((c) => (
-            <Link
-              key={c.id}
-              href={`/play/${c.id}`}
-              style={{ textDecoration: "none" }}
-            >
-              <div
-                role="button"
-                tabIndex={0}
-                style={{
-                  width: "100%",
-                  borderRadius: 16,
-                  padding: 14,
-                  border: "1px solid rgba(255,255,255,0.14)",
-                  background: "rgba(255,255,255,0.06)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 12,
-                  cursor: "pointer",
-                }}
-              >
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 16, fontWeight: 650, lineHeight: 1.2 }}>
+            <Link key={c.id} href={`/play/${c.id}`} className="block">
+              <div className="flex w-full items-center justify-between gap-4 rounded-2xl border border-white/15 bg-white/5 p-4 active:scale-[0.99]">
+                <div className="min-w-0">
+                  <div className="text-base font-semibold leading-tight">
                     {c.label}
                   </div>
-                  <div style={{ marginTop: 6, fontSize: 13, opacity: 0.8 }}>
-                    {c.sub}
-                  </div>
+                  <div className="mt-1 text-[13px] opacity-75">{c.sub}</div>
                 </div>
 
                 <div
                   aria-hidden
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 999,
-                    display: "grid",
-                    placeItems: "center",
-                    border: "1px solid rgba(255,255,255,0.18)",
-                    background: "rgba(0,0,0,0.25)",
-                    flexShrink: 0,
-                    fontSize: 18,
-                  }}
+                  className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-full border border-white/20 bg-black/25 text-lg"
                 >
                   →
                 </div>
@@ -87,56 +49,29 @@ export default function PlayPage() {
           ))}
         </section>
 
-        <footer style={{ marginTop: 18 }}>
-          <div
-            style={{
-              display: "grid",
-              gap: 10,
-              marginTop: 14,
-            }}
-          >
-            <Link href="/" style={{ textDecoration: "none" }}>
-              <button
-                style={{
-                  width: "100%",
-                  padding: "14px 16px",
-                  borderRadius: 14,
-                  border: "1px solid rgba(255,255,255,0.16)",
-                  background: "rgba(255,255,255,0.04)",
-                  color: "white",
-                  cursor: "pointer",
-                  fontSize: 15,
-                  fontWeight: 600,
-                }}
-              >
-                Back to Home
-              </button>
-            </Link>
+        <section className="mt-6 grid gap-3">
+          <Link href="/" className="block">
+            <button
+              type="button"
+              className="w-full rounded-2xl border border-white/20 bg-white/5 px-5 py-4 text-[15px] font-semibold text-white active:scale-[0.99]"
+            >
+              Back to Home
+            </button>
+          </Link>
 
-            <Link href="/end" style={{ textDecoration: "none" }}>
-              <button
-                style={{
-                  width: "100%",
-                  padding: "14px 16px",
-                  borderRadius: 14,
-                  border: "1px solid rgba(255,255,255,0.16)",
-                  background: "transparent",
-                  color: "rgba(255,255,255,0.9)",
-                  cursor: "pointer",
-                  fontSize: 15,
-                  fontWeight: 600,
-                  opacity: 0.95,
-                }}
-              >
-                End Game
-              </button>
-            </Link>
-          </div>
+          <Link href="/end" className="block">
+            <button
+              type="button"
+              className="w-full rounded-2xl border border-white/20 bg-transparent px-5 py-4 text-[15px] font-semibold text-white/90 active:scale-[0.99]"
+            >
+              End Game
+            </button>
+          </Link>
+        </section>
 
-          <div style={{ marginTop: 14, fontSize: 12, opacity: 0.7, lineHeight: 1.4 }}>
-            Tip: if a category makes you avoid it… that might be the one.
-          </div>
-        </footer>
+        <p className="mt-6 text-xs leading-relaxed opacity-70">
+          Tip: if a category makes you avoid it… that might be the one.
+        </p>
       </div>
     </main>
   );
