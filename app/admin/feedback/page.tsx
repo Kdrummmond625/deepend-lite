@@ -1,3 +1,4 @@
+// app/admin/feedback/page.tsx
 import Link from "next/link";
 
 type FeedbackRecord = {
@@ -24,8 +25,10 @@ export default async function AdminFeedbackPage() {
       <main style={{ padding: 24, maxWidth: 900, margin: "0 auto", fontFamily: "system-ui" }}>
         <h1>Admin · Feedback</h1>
         <p style={{ marginTop: 10 }}>
-          Missing <code>ADMIN_TOKEN</code>. Add it to <code>.env.local</code> and restart the server.
+          Missing <code>ADMIN_TOKEN</code>. Add it to <code>.env.local</code> (and Vercel env vars),
+          then restart.
         </p>
+        <Link href="/end"><button style={{ marginTop: 12, padding: "10px 14px", cursor: "pointer" }}>Back</button></Link>
       </main>
     );
   }
@@ -34,8 +37,7 @@ export default async function AdminFeedbackPage() {
     process.env.NEXT_PUBLIC_APP_URL ??
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
 
-  const res = await fetch(`${baseUrl}/api/feedback?token=${encodeURIComponent(token)}`, {
-    // Ensure it always shows the latest file contents
+  const res = await fetch(`${baseUrl}/api/feedback?token=${encodeURIComponent(token)}&limit=200`, {
     cache: "no-store",
   });
 
@@ -46,12 +48,18 @@ export default async function AdminFeedbackPage() {
       <main style={{ padding: 24, maxWidth: 900, margin: "0 auto", fontFamily: "system-ui" }}>
         <h1>Admin · Feedback</h1>
         <p style={{ marginTop: 10 }}>
-          Couldn’t load feedback.{" "}
-          {"message" in json ? json.message : `HTTP ${res.status}`}
+          Couldn’t load feedback. {"message" in json ? json.message : `HTTP ${res.status}`}
         </p>
         <p style={{ marginTop: 10, opacity: 0.8 }}>
-          Tip: make sure <code>ADMIN_TOKEN</code> in <code>.env.local</code> matches what the API expects.
+          If this keeps happening, it’s usually one of:
+          <br />• missing GET handler in <code>/api/feedback</code>
+          <br />• proxy/middleware redirect blocking <code>/admin</code>
+          <br />• RLS blocking reads (use <code>SUPABASE_SERVICE_ROLE_KEY</code> for admin GET)
         </p>
+        <div style={{ marginTop: 14, display: "flex", gap: 10 }}>
+          <Link href="/"><button style={{ padding: "10px 14px", cursor: "pointer" }}>Home</button></Link>
+          <Link href="/end"><button style={{ padding: "10px 14px", cursor: "pointer" }}>End</button></Link>
+        </div>
       </main>
     );
   }
@@ -67,12 +75,8 @@ export default async function AdminFeedbackPage() {
         </div>
 
         <div style={{ display: "flex", gap: 10 }}>
-          <Link href="/">
-            <button style={{ padding: "10px 14px", cursor: "pointer" }}>Home</button>
-          </Link>
-          <Link href="/end">
-            <button style={{ padding: "10px 14px", cursor: "pointer" }}>End Page</button>
-          </Link>
+          <Link href="/"><button style={{ padding: "10px 14px", cursor: "pointer" }}>Home</button></Link>
+          <Link href="/end"><button style={{ padding: "10px 14px", cursor: "pointer" }}>End Page</button></Link>
         </div>
       </div>
 
@@ -114,3 +118,4 @@ export default async function AdminFeedbackPage() {
     </main>
   );
 }
+

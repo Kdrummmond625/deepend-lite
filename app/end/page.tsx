@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { getOrCreateSession } from "@/lib/session"
+import { getOrCreateSession } from "@/lib/session";
 
 const FEEDBACK_FLAG = "deependLite.feedbackSubmitted";
 
@@ -20,19 +20,15 @@ export default function EndPage() {
   const [error, setError] = useState<string | null>(null);
   const [justThanks, setJustThanks] = useState(false);
 
-  // ✅ Step 21: session tracking
-  const [sessionId, setSessionId] = useState<string | null>(null);
-  const [sessionStartedAt, setSessionStartedAt] = useState<string | null>(null);
+  // ✅ Step 21: stable session (no null race)
+  const session = useMemo(() => getOrCreateSession(), []);
+  const sessionId = session.sessionId;
+  const sessionStartedAt = session.startedAt;
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     setHasSubmitted(localStorage.getItem(FEEDBACK_FLAG) === "1");
-
-    // create/read a stable session for this device/session
-    const s = getOrCreateSession();
-    setSessionId(s.sessionId);
-    setSessionStartedAt(s.startedAt);
   }, []);
 
   useEffect(() => {
@@ -87,12 +83,17 @@ export default function EndPage() {
           // ✅ Step 21 payload
           sessionId,
           sessionStartedAt,
-          path: typeof window !== "undefined" ? window.location.pathname : null,
+          path: window.location.pathname,
+
+          // ✅ Step 25 honeypot (bots fill; humans don't)
+          company: "",
         }),
       });
 
+      const json = await res.json().catch(() => null);
+
       if (!res.ok) {
-        throw new Error(`Feedback failed (${res.status}).`);
+        throw new Error(json?.message ?? `Feedback failed (${res.status}).`);
       }
 
       localStorage.setItem(FEEDBACK_FLAG, "1");
@@ -111,177 +112,133 @@ export default function EndPage() {
   return (
     <main
       style={{
-        minHeight: "100dvh",
         padding: 16,
-        paddingBottom: 28,
+        maxWidth: 720,
+        margin: "0 auto",
         fontFamily: "system-ui",
-        background: "#0b0b0b",
-        color: "white",
       }}
     >
-      <div style={{ maxWidth: 520, margin: "0 auto" }}>
-        {/* Header */}
-        <header style={{ paddingTop: 8 }}>
-          <div style={{ fontSize: 12, opacity: 0.75, letterSpacing: 0.6 }}>
-            DEEP END (LITE)
+      {/* Header */}
+      <header style={{ marginTop: 8 }}>
+        <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.1 }}>
+          Thanks for playing.
+        </h1>
+        <p style={{ marginTop: 10, opacity: 0.85, lineHeight: 1.5 }}>
+          You just ran a live compatibility + comprehension test. That’s spicy.
+        </p>
+      </header>
+
+      {/* Challenge Card */}
+      <section
+        style={{
+          marginTop: 14,
+          padding: 14,
+          border: "1px solid rgba(0,0,0,0.12)",
+          borderRadius: 14,
+          background: "rgba(0,0,0,0.03)",
+        }}
+      >
+        <div style={{ fontSize: 12, opacity: 0.7, letterSpacing: 0.2 }}>
+          {challenge.title}
+        </div>
+        <p style={{ marginTop: 10, fontSize: 16, lineHeight: 1.55 }}>
+          {challenge.body}
+        </p>
+      </section>
+
+      {/* Primary Actions (mobile-first = stacked, full width) */}
+      <section style={{ marginTop: 14, display: "grid", gap: 10 }}>
+        <Link href="/play" style={{ textDecoration: "none" }}>
+          <button
+            style={{
+              width: "100%",
+              padding: "14px 16px",
+              cursor: "pointer",
+              borderRadius: 14,
+              border: "1px solid rgba(0,0,0,0.18)",
+              fontWeight: 600,
+            }}
+          >
+            Play Again
+          </button>
+        </Link>
+
+        {!hasSubmitted ? (
+          <button
+            onClick={openFeedback}
+            style={{
+              width: "100%",
+              padding: "14px 16px",
+              cursor: "pointer",
+              borderRadius: 14,
+              border: "1px solid rgba(0,0,0,0.18)",
+              background: "rgba(0,0,0,0.06)",
+              fontWeight: 600,
+            }}
+          >
+            Leave Feedback
+          </button>
+        ) : (
+          <div
+            style={{
+              padding: "12px 14px",
+              borderRadius: 14,
+              border: "1px solid rgba(0,0,0,0.12)",
+              background: "rgba(0,0,0,0.03)",
+              opacity: 0.9,
+            }}
+          >
+            {justThanks ? "Feedback received. 🖤" : "Feedback received."}
           </div>
+        )}
+      </section>
 
-          <h1 style={{ margin: "10px 0 0", fontSize: 28, lineHeight: 1.1 }}>
-            Thanks for playing.
-          </h1>
+      {/* Socials */}
+      <section style={{ marginTop: 16 }}>
+        <div style={{ fontSize: 12, opacity: 0.7 }}>Socials</div>
 
-          <p style={{ marginTop: 10, opacity: 0.85, lineHeight: 1.5 }}>
-            You just ran a live compatibility + comprehension test. That’s spicy.
-          </p>
-        </header>
-
-        {/* Challenge Card */}
-        <section
-          style={{
-            marginTop: 14,
-            padding: 14,
-            borderRadius: 16,
-            border: "1px solid rgba(255,255,255,0.14)",
-            background: "rgba(255,255,255,0.06)",
-          }}
-        >
-          <div style={{ fontSize: 12, opacity: 0.7, letterSpacing: 0.2 }}>
-            {challenge.title}
-          </div>
-          <p style={{ marginTop: 10, fontSize: 16, lineHeight: 1.55, opacity: 0.95 }}>
-            {challenge.body}
-          </p>
-        </section>
-
-        {/* Primary Actions */}
-        <section style={{ marginTop: 14, display: "grid", gap: 10 }}>
-          <Link href="/play" style={{ textDecoration: "none" }}>
+        <div style={{ marginTop: 10, display: "grid", gap: 10 }}>
+          <a
+            href={SOCIAL.tiktok}
+            target="_blank"
+            rel="noreferrer"
+            style={{ textDecoration: "none" }}
+          >
             <button
               style={{
                 width: "100%",
                 padding: "14px 16px",
                 cursor: "pointer",
-                borderRadius: 16,
-                border: "1px solid rgba(255,255,255,0.16)",
-                background: "white",
-                color: "#0b0b0b",
-                fontWeight: 800,
-                fontSize: 15,
+                borderRadius: 14,
+                border: "1px solid rgba(0,0,0,0.18)",
               }}
             >
-              Play Again
+              TikTok
             </button>
-          </Link>
+          </a>
 
-          {!hasSubmitted ? (
-            <button
-              onClick={openFeedback}
-              style={{
-                width: "100%",
-                padding: "14px 16px",
-                cursor: "pointer",
-                borderRadius: 16,
-                border: "1px solid rgba(255,255,255,0.16)",
-                background: "rgba(255,255,255,0.06)",
-                color: "rgba(255,255,255,0.92)",
-                fontWeight: 700,
-                fontSize: 15,
-              }}
-            >
-              Leave Feedback
-            </button>
-          ) : (
-            <div
-              style={{
-                padding: "12px 14px",
-                borderRadius: 16,
-                border: "1px solid rgba(255,255,255,0.14)",
-                background: "rgba(255,255,255,0.06)",
-                opacity: 0.95,
-              }}
-            >
-              {justThanks ? "Feedback received. 🖤" : "Feedback received."}
-            </div>
-          )}
-
-          <Link href="/" style={{ textDecoration: "none" }}>
+          <a
+            href={SOCIAL.instagram}
+            target="_blank"
+            rel="noreferrer"
+            style={{ textDecoration: "none" }}
+          >
             <button
               style={{
                 width: "100%",
                 padding: "14px 16px",
                 cursor: "pointer",
-                borderRadius: 16,
-                border: "1px solid rgba(255,255,255,0.16)",
-                background: "transparent",
-                color: "rgba(255,255,255,0.9)",
-                fontWeight: 650,
-                fontSize: 15,
+                borderRadius: 14,
+                border: "1px solid rgba(0,0,0,0.18)",
               }}
             >
-              Back to Home
+              Instagram
             </button>
-          </Link>
-        </section>
+          </a>
+        </div>
+      </section>
 
-        {/* Socials */}
-        <section style={{ marginTop: 16 }}>
-          <div style={{ fontSize: 12, opacity: 0.7 }}>Socials</div>
-
-          <div style={{ marginTop: 10, display: "grid", gap: 10 }}>
-            <a
-              href={SOCIAL.tiktok}
-              target="_blank"
-              rel="noreferrer"
-              style={{ textDecoration: "none" }}
-            >
-              <button
-                style={{
-                  width: "100%",
-                  padding: "14px 16px",
-                  cursor: "pointer",
-                  borderRadius: 16,
-                  border: "1px solid rgba(255,255,255,0.16)",
-                  background: "rgba(255,255,255,0.06)",
-                  color: "white",
-                  fontWeight: 650,
-                  fontSize: 15,
-                }}
-              >
-                TikTok
-              </button>
-            </a>
-
-            <a
-              href={SOCIAL.instagram}
-              target="_blank"
-              rel="noreferrer"
-              style={{ textDecoration: "none" }}
-            >
-              <button
-                style={{
-                  width: "100%",
-                  padding: "14px 16px",
-                  cursor: "pointer",
-                  borderRadius: 16,
-                  border: "1px solid rgba(255,255,255,0.16)",
-                  background: "rgba(255,255,255,0.06)",
-                  color: "white",
-                  fontWeight: 650,
-                  fontSize: 15,
-                }}
-              >
-                Instagram
-              </button>
-            </a>
-          </div>
-        </section>
-
-        <footer style={{ marginTop: 18, fontSize: 12, opacity: 0.7, lineHeight: 1.4 }}>
-          Heads up: this is a “lite” build—fast, simple, and a little ruthless.
-        </footer>
-      </div>
-
-      {/* MODAL (bottom-sheet vibe) */}
+      {/* Modal (bottom-sheet style) */}
       {modalOpen ? (
         <div
           role="dialog"
@@ -297,7 +254,7 @@ export default function EndPage() {
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(0,0,0,0.66)",
+            background: "rgba(0,0,0,0.60)",
             display: "grid",
             placeItems: "end center",
             padding: 12,
@@ -307,12 +264,10 @@ export default function EndPage() {
           <div
             style={{
               width: "min(720px, 100%)",
-              background: "#111",
-              color: "white",
+              background: "white",
               borderRadius: 18,
               padding: 14,
-              boxShadow: "0 18px 60px rgba(0,0,0,0.45)",
-              border: "1px solid rgba(255,255,255,0.14)",
+              boxShadow: "0 18px 60px rgba(0,0,0,0.35)",
               marginBottom: 8,
             }}
           >
@@ -336,10 +291,8 @@ export default function EndPage() {
                   padding: "10px 12px",
                   cursor: "pointer",
                   borderRadius: 12,
-                  border: "1px solid rgba(255,255,255,0.16)",
-                  background: "rgba(255,255,255,0.06)",
-                  color: "white",
-                  fontWeight: 650,
+                  border: "1px solid rgba(0,0,0,0.18)",
+                  background: "rgba(0,0,0,0.04)",
                 }}
               >
                 Close
@@ -361,20 +314,16 @@ export default function EndPage() {
                 marginTop: 10,
                 padding: 12,
                 borderRadius: 14,
-                border: "1px solid rgba(255,255,255,0.14)",
-                background: "rgba(255,255,255,0.06)",
-                color: "white",
+                border: "1px solid rgba(0,0,0,0.18)",
                 fontFamily: "inherit",
-                fontSize: 16, // helps prevent iOS zoom
-                lineHeight: 1.4,
+                fontSize: 16,
                 resize: "vertical",
-                outline: "none",
               }}
               disabled={saving}
             />
 
             {error ? (
-              <p style={{ marginTop: 10, color: "#ff6b6b", lineHeight: 1.4 }}>
+              <p style={{ marginTop: 10, color: "crimson", lineHeight: 1.4 }}>
                 {error}
               </p>
             ) : null}
@@ -387,13 +336,9 @@ export default function EndPage() {
                   width: "100%",
                   padding: "14px 16px",
                   cursor: "pointer",
-                  borderRadius: 16,
-                  border: "1px solid rgba(255,255,255,0.16)",
-                  background: "white",
-                  color: "#0b0b0b",
-                  fontWeight: 900,
-                  fontSize: 15,
-                  opacity: saving ? 0.8 : 1,
+                  borderRadius: 14,
+                  border: "1px solid rgba(0,0,0,0.18)",
+                  fontWeight: 700,
                 }}
               >
                 {saving ? "Sending..." : "Send"}
@@ -405,25 +350,22 @@ export default function EndPage() {
                   setModalOpen(false);
                   setError(null);
                 }}
-                disabled={saving}
                 style={{
                   width: "100%",
                   padding: "14px 16px",
                   cursor: "pointer",
-                  borderRadius: 16,
-                  border: "1px solid rgba(255,255,255,0.16)",
-                  background: "rgba(255,255,255,0.06)",
-                  color: "rgba(255,255,255,0.92)",
-                  fontWeight: 700,
-                  fontSize: 15,
-                  opacity: saving ? 0.6 : 0.95,
+                  borderRadius: 14,
+                  border: "1px solid rgba(0,0,0,0.18)",
+                  background: "rgba(0,0,0,0.04)",
+                  opacity: 0.95,
                 }}
+                disabled={saving}
               >
                 Cancel
               </button>
             </div>
 
-            <div style={{ marginTop: 10, fontSize: 12, opacity: 0.65 }}>
+            <div style={{ marginTop: 10, fontSize: 12, opacity: 0.6 }}>
               Tip: you can be brutal. I can take it.
             </div>
           </div>
