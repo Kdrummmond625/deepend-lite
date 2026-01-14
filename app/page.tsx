@@ -17,7 +17,7 @@ export default function Home() {
       "Things get layered",
       "Patterns get louder",
       "Comfort hides intent",
-      "& Truth becomes subjective",
+      "Truth becomes subjective",
     ],
     []
   );
