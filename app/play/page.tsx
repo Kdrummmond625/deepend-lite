@@ -1,12 +1,12 @@
 import Link from "next/link";
 
 const CATEGORIES = [
-  { id: "ask_assume", label: "Ask or Assume", sub: "Curiosity vs certainty" },
-  { id: "guard_give", label: "Guard or Give", sub: "Boundaries vs openness" },
-  { id: "keep_release", label: "Keep or Release", sub: "Attachment vs letting go" },
-  { id: "push_pull", label: "Push or Pull", sub: "Distance vs closeness" },
-  { id: "past_present", label: "Past or Present", sub: "History vs now" },
-  { id: "press_accept", label: "Press or Accept", sub: "Challenge vs adapt" },
+  { id: "ask_assume", label: "Ask or Assume", sub: "Silence, mixed signals, and the stories we invent" },
+  { id: "guard_give", label: "Guard or Give", sub: "Boundaries, access, and what you share" },
+  { id: "keep_release", label: "Keep or Release", sub: "Attachments, closure, and what you’re carrying" },
+  { id: "push_pull", label: "Push or Pull", sub: "Pursuit, distance, reassurance, and timing" },
+  { id: "past_present", label: "Past or Present", sub: "Old patterns vs who you are now" },
+  { id: "press_accept", label: "Press or Accept", sub: "Unspoken rules, fairness, and when to speak up" },
 ] as const;
 
 export default function PlayPage() {

@@ -163,7 +163,7 @@ export default function EndPage() {
       <div className="mt-5 space-y-3 text-[13px] leading-relaxed text-white/65">
         <p>
           
-          I built this game to build emotional honesty without forcing it. A space where people can tell the truth
+          I made this game to build emotional honesty without forcing it. A space where people can tell the truth
           in small pieces, listen better, and skip past small talk.”
         </p>
 
