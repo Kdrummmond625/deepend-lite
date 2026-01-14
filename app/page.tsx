@@ -4,74 +4,60 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 
+type Mode = "typing" | "deleting";
+
 export default function Home() {
-  const segments = useMemo(
+  // Header stays present at all times (no typing)
+  const headerLine1 = "What happens";
+  const headerLine2 = "when?";
+
+  // Only these lines type + delete backwards, looping forever
+  const lines = useMemo(
     () => [
-      "What happens when?",
-      "Things get layered.",
-      "Patterns get louder.",
-      "Comfort hides intent.",
-      "& Truth becomes subjective.",
+      "Things get layered",
+      "Patterns get louder",
+      "Comfort hides intent",
+      "& Truth becomes subjective",
     ],
     []
   );
 
-  const [segIndex, setSegIndex] = useState(0);
+  const [lineIndex, setLineIndex] = useState(0);
   const [charIndex, setCharIndex] = useState(0);
-  const [typed, setTyped] = useState<string[]>(() => segments.map(() => ""));
-  const [resetTick, setResetTick] = useState(0);
+  const [mode, setMode] = useState<Mode>("typing");
 
-  // ----- TIMING (slower) -----
-  const TYPE_MS_HEADER = 65; // header line speed
-  const TYPE_MS_BODY = 55;   // body line speed
-  const PAUSE_BETWEEN_LINES_MS = 650;
-  const PAUSE_AT_END_MS = 2600;
+  // ----- TIMING (slower, cleaner) -----
+  const TYPE_MS = 70;        // typing speed
+  const DELETE_MS = 38;      // delete speed (a bit faster than typing)
+  const HOLD_FULL_MS = 900;  // pause when a line is fully typed
+  const HOLD_EMPTY_MS = 220; // pause after fully deleted
 
   useEffect(() => {
-    let timer: any;
+    const current = lines[lineIndex] ?? "";
+    let t: ReturnType<typeof setTimeout>;
 
-    const current = segments[segIndex] ?? "";
-    const doneWithSegment = charIndex >= current.length;
-    const doneWithAll = doneWithSegment && segIndex >= segments.length - 1;
-
-    // finished all -> pause -> reset -> loop
-    if (doneWithAll) {
-      timer = setTimeout(() => {
-        setTyped(segments.map(() => ""));
-        setSegIndex(0);
-        setCharIndex(0);
-        setResetTick((v) => v + 1);
-      }, PAUSE_AT_END_MS);
-      return () => clearTimeout(timer);
+    if (mode === "typing") {
+      if (charIndex < current.length) {
+        t = setTimeout(() => setCharIndex((c) => c + 1), TYPE_MS);
+      } else {
+        t = setTimeout(() => setMode("deleting"), HOLD_FULL_MS);
+      }
+    } else {
+      if (charIndex > 0) {
+        t = setTimeout(() => setCharIndex((c) => c - 1), DELETE_MS);
+      } else {
+        t = setTimeout(() => {
+          setMode("typing");
+          setLineIndex((i) => (i + 1) % lines.length);
+        }, HOLD_EMPTY_MS);
+      }
     }
 
-    // finished this segment -> pause -> next
-    if (doneWithSegment) {
-      timer = setTimeout(() => {
-        setSegIndex((v) => Math.min(v + 1, segments.length - 1));
-        setCharIndex(0);
-      }, PAUSE_BETWEEN_LINES_MS);
-      return () => clearTimeout(timer);
-    }
+    return () => clearTimeout(t);
+  }, [mode, charIndex, lineIndex, lines]);
 
-    // type next character
-    const speed = segIndex === 0 ? TYPE_MS_HEADER : TYPE_MS_BODY;
-
-    timer = setTimeout(() => {
-      const nextChar = current[charIndex];
-      setTyped((prev) => {
-        const copy = [...prev];
-        copy[segIndex] = (copy[segIndex] ?? "") + nextChar;
-        return copy;
-      });
-      setCharIndex((v) => v + 1);
-    }, speed);
-
-    return () => clearTimeout(timer);
-  }, [charIndex, segIndex, segments, resetTick]);
-
-  const headerTyped = (typed[0] ?? "").split("\n");
-  const showCaret = (i: number) => segIndex === i;
+  const currentLine = lines[lineIndex] ?? "";
+  const typed = currentLine.slice(0, charIndex);
 
   return (
     <main className="min-h-dvh bg-[#14302a] text-[#f3e3c3]">
@@ -116,7 +102,7 @@ export default function Home() {
           >
             {/* LOGO replaces Deep End text */}
             <div className="flex justify-center">
-              <div className="relative grid h-65 w-65 place-items-center overflow-hidden ">
+              <div className="relative grid h-65 w-65 place-items-center overflow-hidden">
                 <Image
                   src="/icon-HP-logo.png"
                   alt="Deep End"
@@ -128,43 +114,27 @@ export default function Home() {
               </div>
             </div>
 
+            {/* Static headline (always present) */}
             <h6 className="mt-7 text-center font-serif text-[44px] leading-[0.92] tracking-[-0.02em] text-[#f3e3c3]">
-              {headerTyped[0] ?? ""}
+              {headerLine1}
               <br />
-              {headerTyped[1] ?? ""}
-              {showCaret(0) ? (
-                <span className="ml-1 inline-block h-[0.95em] w-[2px] translate-y-[2px] animate-pulse bg-[#a93b29]" />
-              ) : null}
+              {headerLine2}
             </h6>
 
+            {/* Type + delete backwards (one line at a time) */}
             <div className="mt-5 space-y-2 text-center text-[15px] leading-relaxed text-[#f3e3c3]/80">
-              <p>
-                {typed[1] ?? ""}
-                {showCaret(1) ? (
-                  <span className="ml-1 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-[#a93b29]" />
-                ) : null}
-              </p>
-              <p>
-                {typed[2] ?? ""}
-                {showCaret(2) ? (
-                  <span className="ml-1 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-[#a93b29]" />
-                ) : null}
-              </p>
-              <p>
-                {typed[3] ?? ""}
-                {showCaret(3) ? (
-                  <span className="ml-1 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-[#a93b29]" />
-                ) : null}
-              </p>
-              <p>
-                {typed[4] ?? ""}
-                {showCaret(4) ? (
-                  <span className="ml-1 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-[#a93b29]" />
-                ) : null}
-              </p>
+              {lines.map((_, i) => {
+                const isActive = i === lineIndex;
+                return (
+                  <p key={i}>
+                    {isActive ? typed : ""}
+                    {isActive ? (
+                      <span className="ml-1 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-[#a93b29]" />
+                    ) : null}
+                  </p>
+                );
+              })}
             </div>
-
-            
           </div>
         </div>
       </div>
