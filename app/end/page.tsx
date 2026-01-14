@@ -7,7 +7,7 @@ import { getOrCreateSession } from "@/lib/session";
 const FEEDBACK_FLAG = "deependLite.feedbackSubmitted";
 
 const SOCIAL = {
-  tiktok: "https://www.tiktok.com/@underthesurfacewitkai",
+  tiktok: "https://www.tiktok.com/@deependthegame",
   instagram: "https://www.instagram.com/deependthegame",
 };
 
@@ -20,7 +20,6 @@ export default function EndPage() {
   const [error, setError] = useState<string | null>(null);
   const [justThanks, setJustThanks] = useState(false);
 
-  // ✅ Step 21: stable session (no null race)
   const session = useMemo(() => getOrCreateSession(), []);
   const sessionId = session.sessionId;
   const sessionStartedAt = session.startedAt;
@@ -50,7 +49,7 @@ export default function EndPage() {
 
   const challenge = useMemo(() => {
     return {
-      title: "One-Minute Deep End Challenge",
+      title: "Exit Prompt",
       body:
         "Pick the card that made you hesitate. Say the honest version out loud — then say the version you usually perform. Notice the gap. That gap is the whole game.",
     };
@@ -79,13 +78,9 @@ export default function EndPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: trimmed,
-
-          // ✅ Step 21 payload
           sessionId,
           sessionStartedAt,
           path: window.location.pathname,
-
-          // ✅ Step 25 honeypot (bots fill; humans don't)
           company: "",
         }),
       });
@@ -110,140 +105,158 @@ export default function EndPage() {
   }
 
   return (
-    <main
-      style={{
-        padding: 16,
-        maxWidth: 720,
-        margin: "0 auto",
-        fontFamily: "system-ui",
-      }}
-    >
-      {/* Header */}
-      <header style={{ marginTop: 8 }}>
-        <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.1 }}>
-          Thanks for playing.
-        </h1>
-        <p style={{ marginTop: 10, opacity: 0.85, lineHeight: 1.5 }}>
-          You just ran a live compatibility + comprehension test. That’s spicy.
-        </p>
-      </header>
+    <main className="min-h-dvh text-white">
+      {/* BACKDROP (match Play screen) */}
+      <div className="fixed inset-0 bg-[#070A0F]">
+        <div className="absolute inset-0 [background:radial-gradient(900px_600px_at_50%_-10%,rgba(255,255,255,0.08),transparent_60%)]" />
+        <div className="absolute -top-40 left-1/2 h-[560px] w-[560px] -translate-x-1/2 rounded-full blur-3xl [background:radial-gradient(circle,rgba(190,34,34,0.22),transparent_62%)]" />
+        <div className="absolute bottom-[-320px] left-[15%] h-[860px] w-[860px] rounded-full blur-3xl [background:radial-gradient(circle,rgba(20,110,150,0.16),transparent_66%)]" />
+        <div className="absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:28px_28px]" />
+        <div className="absolute inset-0 [box-shadow:inset_0_0_180px_rgba(0,0,0,0.92)]" />
+      </div>
 
-      {/* Challenge Card */}
-      <section
-        style={{
-          marginTop: 14,
-          padding: 14,
-          border: "1px solid rgba(0,0,0,0.12)",
-          borderRadius: 14,
-          background: "rgba(0,0,0,0.03)",
-        }}
-      >
-        <div style={{ fontSize: 12, opacity: 0.7, letterSpacing: 0.2 }}>
-          {challenge.title}
-        </div>
-        <p style={{ marginTop: 10, fontSize: 16, lineHeight: 1.55 }}>
-          {challenge.body}
-        </p>
-      </section>
+      <div className="relative mx-auto w-full max-w-xl px-4 pt-4 pb-32">
+        {/* HUD */}
+        <header className="relative">
+          <div className="flex items-center justify-between gap-3">
+            <Link href="/play" className="shrink-0">
+              <button
+                className="rounded-2xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-[13px] font-semibold text-white/85 backdrop-blur active:translate-y-[1px]"
+                type="button"
+                aria-label="Back to decks"
+              >
+                ← Decks
+              </button>
+            </Link>
 
-      {/* Primary Actions (mobile-first = stacked, full width) */}
-      <section style={{ marginTop: 14, display: "grid", gap: 10 }}>
-        <Link href="/play" style={{ textDecoration: "none" }}>
-          <button
-            style={{
-              width: "100%",
-              padding: "14px 16px",
-              cursor: "pointer",
-              borderRadius: 14,
-              border: "1px solid rgba(0,0,0,0.18)",
-              fontWeight: 600,
-            }}
-          >
-            Play Again
-          </button>
-        </Link>
-
-        {!hasSubmitted ? (
-          <button
-            onClick={openFeedback}
-            style={{
-              width: "100%",
-              padding: "14px 16px",
-              cursor: "pointer",
-              borderRadius: 14,
-              border: "1px solid rgba(0,0,0,0.18)",
-              background: "rgba(0,0,0,0.06)",
-              fontWeight: 600,
-            }}
-          >
-            Leave Feedback
-          </button>
-        ) : (
-          <div
-            style={{
-              padding: "12px 14px",
-              borderRadius: 14,
-              border: "1px solid rgba(0,0,0,0.12)",
-              background: "rgba(0,0,0,0.03)",
-              opacity: 0.9,
-            }}
-          >
-            {justThanks ? "Feedback received. 🖤" : "Feedback received."}
+            <Link href="/" className="shrink-0">
+              <button
+                className="rounded-2xl border border-white/12 bg-transparent px-3.5 py-2.5 text-[13px] font-semibold text-white/75 backdrop-blur active:translate-y-[1px]"
+                type="button"
+                aria-label="Home"
+              >
+                Home
+              </button>
+            </Link>
           </div>
-        )}
-      </section>
+        </header>
 
-      {/* Socials */}
-      <section style={{ marginTop: 16 }}>
-        <div style={{ fontSize: 12, opacity: 0.7 }}>Socials</div>
+        {/* Exit Prompt Card */}
+        <section className="relative mt-14">
+  <div className="absolute -inset-x-2 -inset-y-3 rounded-[28px] bg-black/30 blur-xl" />
 
-        <div style={{ marginTop: 10, display: "grid", gap: 10 }}>
-          <a
-            href={SOCIAL.tiktok}
-            target="_blank"
-            rel="noreferrer"
-            style={{ textDecoration: "none" }}
-          >
+  <div className="relative overflow-hidden rounded-[28px] border border-white/12 bg-white/[0.035] shadow-[0_28px_120px_rgba(0,0,0,0.65)] backdrop-blur-2xl">
+    <div className="pointer-events-none absolute inset-0 [background:linear-gradient(135deg,rgba(255,255,255,0.10),transparent_35%,rgba(0,0,0,0.15))]" />
+    <div className="pointer-events-none absolute inset-0 rounded-[28px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)]" />
+
+    <div className="relative p-5">
+      <div className="flex items-center justify-between text-[11px] text-white/50">
+        <span className="font-medium text-white/60">DEEP END (LITE)</span>
+        <span className="tracking-[0.22em] uppercase text-white/35">End Page</span>
+      </div>
+
+      <h2 className="mt-4 font-serif text-[22px] leading-[1.15] tracking-[-0.01em] text-[#F3E8D3]">
+        <span className="text-white/80 font-medium">Thank you for playing Deep End.</span>{" "}
+      </h2>
+
+      
+      <div className="mt-5 space-y-3 text-[13px] leading-relaxed text-white/65">
+        <p>
+          
+          I built this game to build emotional honesty without forcing it. A space where people can tell the truth
+          in small pieces, listen better, and skip past small talk.”
+        </p>
+
+        <p>
+         My hope for Deep End is to help people experience life together with more awareness, more respect, and fewer misunderstandings that could’ve been avoided with curiosity led conversations.
+        </p>
+      </div>
+
+      {/* Limited-time + share ask */}
+      <div className="mt-10 rounded-2xl border border-white/10 bg-white/3 p-4">
+        <div className="text-[11px] tracking-[0.22em] uppercase text-white/45">
+          The web version will only be live for a limited time. 
+        </div>
+
+        <div className="mt-2 text-[13px] leading-relaxed text-white/70">
+          If you enjoyed the game, sharing it would truly help 
+          send it to a friend or family member, play it in a group, or post an IG story / TikTok about what you noticed while playing.
+        </div>
+
+        {/* Social buttons (compact, side-by-side) */}
+        <div className="mt-4 flex gap-2">
+          <a href={SOCIAL.instagram} target="_blank" rel="noreferrer" className="flex-1">
             <button
-              style={{
-                width: "100%",
-                padding: "14px 16px",
-                cursor: "pointer",
-                borderRadius: 14,
-                border: "1px solid rgba(0,0,0,0.18)",
-              }}
-            >
-              TikTok
-            </button>
-          </a>
-
-          <a
-            href={SOCIAL.instagram}
-            target="_blank"
-            rel="noreferrer"
-            style={{ textDecoration: "none" }}
-          >
-            <button
-              style={{
-                width: "100%",
-                padding: "14px 16px",
-                cursor: "pointer",
-                borderRadius: 14,
-                border: "1px solid rgba(0,0,0,0.18)",
-              }}
+              className="w-full rounded-xl border border-white/12 bg-white/4 px-3 py-2.5 text-[12px] font-semibold text-white/85 active:translate-y-px"
+              type="button"
             >
               Instagram
             </button>
           </a>
-        </div>
-      </section>
 
-      {/* Modal (bottom-sheet style) */}
+          <a href={SOCIAL.tiktok} target="_blank" rel="noreferrer" className="flex-1">
+            <button
+              className="w-full rounded-xl border border-white/12 bg-white/4 px-3 py-2.5 text-[12px] font-semibold text-white/85 active:translate-y-px"
+              type="button"
+            >
+              TikTok
+            </button>
+          </a>
+        </div>
+
+        <p className="mt-3 text-[12px] leading-relaxed text-white/50">
+          Any feedback you leave is appreciated it helps shape the final build.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <p className="mt-4 text-center text-[12px] text-white/45">
+    Thanks for being part of the early run.
+  </p>
+</section>
+        
+      </div>
+
+      {/* Bottom Dock (app controls) */}
+      <div className="fixed inset-x-0 bottom-0 z-50">
+        <div className="mx-auto w-full max-w-xl px-4 pb-[max(14px,env(safe-area-inset-bottom))]">
+          <div className="rounded-[26px] border border-white/12 bg-black/70 p-3 shadow-[0_30px_130px_rgba(0,0,0,0.78)] backdrop-blur-2xl">
+            <div className="grid grid-cols-2 gap-2">
+              <Link href="/play" className="block">
+                <button
+                  className="w-full rounded-2xl bg-[#F3E8D3] px-4 py-4 text-[15px] font-extrabold text-black active:translate-y-px"
+                  type="button"
+                >
+                  Play Again
+                </button>
+              </Link>
+
+              {!hasSubmitted ? (
+                <button
+                  onClick={openFeedback}
+                  className="w-full rounded-2xl border border-white/12 bg-white/[0.04] px-4 py-4 text-[15px] font-extrabold text-white/85 active:translate-y-px"
+                  type="button"
+                >
+                  Feedback
+                </button>
+              ) : (
+                <div className="grid place-items-center rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-4 text-[13px] font-semibold text-white/70">
+                  {justThanks ? "Feedback received. 🖤" : "Feedback received."}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Modal -> Bottom Sheet (match Tips sheet) */}
       {modalOpen ? (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Leave feedback"
+          className="fixed inset-0 z-60"
           onMouseDown={(e) => {
             if (saving) return;
             if (e.target === e.currentTarget) {
@@ -251,122 +264,82 @@ export default function EndPage() {
               setError(null);
             }
           }}
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0,0,0,0.60)",
-            display: "grid",
-            placeItems: "end center",
-            padding: 12,
-            zIndex: 50,
-          }}
         >
-          <div
-            style={{
-              width: "min(720px, 100%)",
-              background: "white",
-              borderRadius: 18,
-              padding: 14,
-              boxShadow: "0 18px 60px rgba(0,0,0,0.35)",
-              marginBottom: 8,
+          <button
+            className="absolute inset-0 bg-black/60"
+            onClick={() => {
+              if (saving) return;
+              setModalOpen(false);
+              setError(null);
             }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 12,
-              }}
-            >
-              <h2 style={{ margin: 0, fontSize: 18 }}>Quick feedback</h2>
+            aria-label="Close feedback"
+            type="button"
+          />
 
-              <button
-                onClick={() => {
-                  if (saving) return;
-                  setModalOpen(false);
-                  setError(null);
-                }}
-                style={{
-                  padding: "10px 12px",
-                  cursor: "pointer",
-                  borderRadius: 12,
-                  border: "1px solid rgba(0,0,0,0.18)",
-                  background: "rgba(0,0,0,0.04)",
-                }}
-              >
-                Close
-              </button>
-            </div>
+          <div className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-xl px-4 pb-[max(14px,env(safe-area-inset-bottom))]">
+            <div className="rounded-[28px] border border-white/12 bg-[#0A0D13]/95 p-4 shadow-[0_40px_160px_rgba(0,0,0,0.85)] backdrop-blur-2xl">
+              <div className="flex items-center justify-between gap-3">
+                <div className="text-[11px] tracking-[0.24em] uppercase text-white/50">
+                  Quick feedback
+                </div>
+                <button
+                  className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[13px] font-semibold text-white/80 active:translate-y-[1px]"
+                  onClick={() => {
+                    if (saving) return;
+                    setModalOpen(false);
+                    setError(null);
+                  }}
+                  type="button"
+                >
+                  Close
+                </button>
+              </div>
 
-            <p style={{ marginTop: 10, opacity: 0.85, lineHeight: 1.45 }}>
-              What should be better? What hit? What felt confusing?
-            </p>
+              <div className="mt-3 text-[15px] font-semibold text-white/85">
+                Tell me what you think...
+              </div>
 
-            <textarea
-              ref={textareaRef}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              rows={6}
-              placeholder="Type here…"
-              style={{
-                width: "100%",
-                marginTop: 10,
-                padding: 12,
-                borderRadius: 14,
-                border: "1px solid rgba(0,0,0,0.18)",
-                fontFamily: "inherit",
-                fontSize: 16,
-                resize: "vertical",
-              }}
-              disabled={saving}
-            />
-
-            {error ? (
-              <p style={{ marginTop: 10, color: "crimson", lineHeight: 1.4 }}>
-                {error}
-              </p>
-            ) : null}
-
-            <div style={{ marginTop: 12, display: "grid", gap: 10 }}>
-              <button
-                onClick={submitFeedback}
+              <textarea
+                ref={textareaRef}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                rows={6}
+                placeholder="Type here…"
                 disabled={saving}
-                style={{
-                  width: "100%",
-                  padding: "14px 16px",
-                  cursor: "pointer",
-                  borderRadius: 14,
-                  border: "1px solid rgba(0,0,0,0.18)",
-                  fontWeight: 700,
-                }}
-              >
-                {saving ? "Sending..." : "Send"}
-              </button>
+                className="mt-3 w-full resize-y rounded-2xl border border-white/12 bg-white/[0.04] p-3 text-[15px] text-white/90 placeholder:text-white/35 outline-none focus:border-white/18"
+              />
 
-              <button
-                onClick={() => {
-                  if (saving) return;
-                  setModalOpen(false);
-                  setError(null);
-                }}
-                style={{
-                  width: "100%",
-                  padding: "14px 16px",
-                  cursor: "pointer",
-                  borderRadius: 14,
-                  border: "1px solid rgba(0,0,0,0.18)",
-                  background: "rgba(0,0,0,0.04)",
-                  opacity: 0.95,
-                }}
-                disabled={saving}
-              >
-                Cancel
-              </button>
-            </div>
+              {error ? (
+                <p className="mt-3 text-[13px] text-red-300">{error}</p>
+              ) : null}
 
-            <div style={{ marginTop: 10, fontSize: 12, opacity: 0.6 }}>
-              Tip: you can be brutal. I can take it.
+              <div className="mt-3 grid gap-2">
+                <button
+                  onClick={submitFeedback}
+                  disabled={saving}
+                  className="w-full rounded-2xl bg-[#F3E8D3] px-4 py-4 text-[15px] font-extrabold text-black disabled:opacity-60 active:translate-y-px"
+                  type="button"
+                >
+                  {saving ? "Sending..." : "Send"}
+                </button>
+
+                <button
+                  onClick={() => {
+                    if (saving) return;
+                    setModalOpen(false);
+                    setError(null);
+                  }}
+                  disabled={saving}
+                  className="w-full rounded-2xl border border-white/12 bg-white/[0.04] px-4 py-4 text-[15px] font-extrabold text-white/85 disabled:opacity-60 active:translate-y-px"
+                  type="button"
+                >
+                  Cancel
+                </button>
+              </div>
+
+              <div className="mt-3 text-[12px] text-white/45">
+                Tip: you can be brutal. I can take it.
+              </div>
             </div>
           </div>
         </div>
@@ -374,3 +347,4 @@ export default function EndPage() {
     </main>
   );
 }
+
