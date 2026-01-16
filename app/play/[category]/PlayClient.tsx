@@ -358,7 +358,7 @@ export default function PlayClient({ category, label }: Props) {
                   <div className="font-semibold text-[#a93b29]">
                     Respect the pass (no interrogation)
                   </div>
-                  <div className="mt-1">Safety makes honesty possible. Pressure kills the vibe.</div>
+                  <div className="mt-1">Safety makes honesty possible.</div>
                 </div>
               </div>
 
