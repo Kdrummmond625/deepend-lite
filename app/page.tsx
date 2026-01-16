@@ -337,7 +337,7 @@ export default function Home() {
                 {howTab === "ways" ? (
                   <div className="pt-4">
                     <p className="text-[14px] leading-relaxed text-[#f3e3c3]/80">
-                      Decide how you want to play.
+                      Decide how you want to play
                     </p>
 
                     <div className="mt-4 space-y-3">
@@ -346,7 +346,7 @@ export default function Home() {
                           Solo
                         </div>
                         <div className="mt-2 text-[14px] leading-relaxed text-[#f3e3c3]/85">
-                          Use Deep End prompts to journal or for solo self reflection.
+                          Use Deep End prompts to journal or for solo self reflection
                         </div>
                       </div>
 
@@ -355,7 +355,7 @@ export default function Home() {
                           2 players
                         </div>
                         <div className="mt-2 text-[14px] leading-relaxed text-[#f3e3c3]/85">
-                          For when you want to get closer to someone.
+                          For when you want to get closer to someone
                         </div>
                       </div>
 
@@ -364,8 +364,8 @@ export default function Home() {
                           3+ players
                         </div>
                         <div className="mt-2 text-[14px] leading-relaxed text-[#f3e3c3]/85">
-                          Playing with 3+ players makes the game more like a game — hear
-                          multiple perspectives at once.
+                          Playing with 3+ players makes the game more like a game hear
+                          multiple perspectives at once
                         </div>
                       </div>
                     </div>
