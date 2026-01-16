@@ -295,49 +295,38 @@ export default function PlayClient({ category, label }: Props) {
               </div>
 
               <div className="mt-6 space-y-2 text-[13px] text-[#f3e3c3]/80">
-                <div
-                  className="rounded-2xl  border border-[#0a1714] bg-[#14302a] p-3"
-                  style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
-                >
-                  <div className="font-semibold text-[#a93b29]">Pick a stance</div>
-                  <div className="mt-1">Which one do you do… or maybe both?</div>
-                </div>
 
-                <div
-                  className="rounded-2xl  border border-[#0a1714] bg-[#14302a] p-3"
-                  style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
-                >
-                  <div className="font-semibold text-[#a93b29]">Fill in the blank</div>
-                  <div className="mt-1">Finish the sentence</div>
-                </div>
-
-                <div
-                  className="rounded-2xl  border border-[#0a1714] bg-[#14302a] p-3"
-                  style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
-                >
-                  <div className="font-semibold text-[#a93b29]">Questions</div>
-                  <div className="mt-1">Answer the question</div>
-                </div>
-
+                
                 <div
                   className="rounded-2xl border border-[#0a1714] bg-[#14302a] p-3"
                   style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
                 >
                   <div className="font-semibold text-[#a93b29]">
-                    Stay curious (it’s the cheat code).
+                    Stay curious (it’s the cheat code)
                   </div>
                   <div className="mt-1">
-                    Assume there’s more context than what you heard in the first 3 seconds.
+                    Assume there’s more context than what you heard in the first 3 seconds ask before assuming intent
                   </div>
                 </div>
+<div
+                  className="rounded-2xl border border-[#0a1714] bg-[#14302a] p-3"
+                  style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
+                >
+                  <div className="font-semibold text-[#a93b29]">
+                    Pay Attention
+                  </div>
+                  <div className="mt-1">
+                    Some prompts build onto others. Challenge yourself to catching when answers become inconsistent
+                  </div></div>
+                
 
                 <div
                   className="rounded-2xl  border border-[#0a1714] bg-[#14302a] p-3"
                   style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
                 >
-                  <div className="font-semibold text-[#a93b29]">Receipt Rule</div>
+                  <div className="font-semibold text-[#a93b29]">Call them out  </div>
                   <div className="mt-1">
-                    If you make a claim about someone/something, add one specific example. Not a rant. A receipt.
+                    Players may repectfully call out answers that feel inconsistent or untrue
                   </div>
                 </div>
 
@@ -345,9 +334,9 @@ export default function PlayClient({ category, label }: Props) {
                   className="rounded-2xl border border-[#0d1e1a]  bg-[#14302a] p-3"
                   style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
                 >
-                  <div className="font-semibold text-[#a93b29]">Answer first. Explain after.</div>
+                  <div className="font-semibold text-[#a93b29]">Answer first Explain after </div>
                   <div className="mt-1">
-                    Give the answer in one line, then add context if asked. This keeps the game from turning into TED Talks.
+                    Give the answer in one line, then add context if needed. Avoid turning the game into a TED Talk.
                   </div>
                 </div>
 
