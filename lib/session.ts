@@ -4,22 +4,20 @@ const STARTED_KEY = "deependLite.sessionStartedAt";
 
 /**
  * Creates a stable session id for this device/play session.
- * You can decide later when to rotate it (per day, per "Start", etc.).
+ * Guarantees the id is a UUID (required because your DB function uses uuid).
  */
 export function getOrCreateSession() {
+  // Server-safe: return null (do not use this id server-side)
   if (typeof window === "undefined") {
-    return { sessionId: "server", startedAt: null as string | null };
+    return { sessionId: null as string | null, startedAt: null as string | null };
   }
 
   let sessionId = localStorage.getItem(SESSION_KEY);
   let startedAt = localStorage.getItem(STARTED_KEY);
 
-  if (!sessionId) {
-    sessionId =
-      (globalThis.crypto && "randomUUID" in globalThis.crypto
-        ? globalThis.crypto.randomUUID()
-        : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
-
+  // Ensure we always store a UUID string
+  if (!sessionId || !isUuid(sessionId)) {
+    sessionId = safeUuid();
     localStorage.setItem(SESSION_KEY, sessionId);
   }
 
@@ -31,9 +29,35 @@ export function getOrCreateSession() {
   return { sessionId, startedAt };
 }
 
-/** Optional: call this when you want a “fresh run” session. */
-export function resetSession() {
-  if (typeof window === "undefined") return;
-  localStorage.removeItem(SESSION_KEY);
-  localStorage.removeItem(STARTED_KEY);
+function safeUuid(): string {
+  // Use the real global crypto
+  if (globalThis.crypto?.randomUUID) {
+    return globalThis.crypto.randomUUID();
+  }
+
+  const bytes = new Uint8Array(16);
+  globalThis.crypto?.getRandomValues(bytes);
+
+  // If getRandomValues isn't available for any reason, fill with Math.random
+  if (!bytes.some((b) => b !== 0)) {
+    for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+  const hex = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(
+    16,
+    20
+  )}-${hex.slice(20)}`;
+}
+
+
+
+function isUuid(value: string): boolean {
+  // Accept v1–v5 UUID formats
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    value
+  );
 }
