@@ -36,7 +36,7 @@ async function handleShare() {
   const url =
     typeof window !== "undefined"
       ? window.location.origin + "/play"
-      : "https://yourdomain.com/play";
+      : "https://www.deependthegame.com/play";
 
   const data = {
     title: "Deep End (Lite)",
@@ -156,7 +156,7 @@ async function handleShare() {
           <div className="flex items-center justify-between gap-3">
             <Link href="/play" className="shrink-0">
               <button
-                className="rounded-2xl border border-[#d69b3b] bg-[#0f2722] px-3.5 py-2.5 text-[13px] font-semibold text-[#f3e3c3] active:translate-y-[1px]"
+                className="rounded-2xl border border-[#d69b3b] bg-[#0f2722] px-3.5 py-2.5 text-[13px] font-semibold text-[#f3e3c3] active:translate-y-px"
                 style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
                 type="button"
                 aria-label="Back to decks"
@@ -167,7 +167,7 @@ async function handleShare() {
 
             <Link href="/" className="shrink-0">
               <button
-                className="rounded-2xl border border-[#0f231f] bg-[#14302a] px-3.5 py-2.5 text-[13px] font-semibold text-[#f3e3c3]/90 active:translate-y-[1px]"
+                className="rounded-2xl border border-[#0f231f] bg-[#14302a] px-3.5 py-2.5 text-[13px] font-semibold text-[#f3e3c3]/90 active:translate-y-px"
                 style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.08)" }}
                 type="button"
                 aria-label="Home"
@@ -289,7 +289,7 @@ async function handleShare() {
       className="block "
     >
       <button
-        className="w-full rounded-xl border-2 border-[#0f2722]/45 bg-[#a93b29] px-3 py-3 text-[12px] font-semibold text-[#f3e3c3] active:translate-y-px"
+        className="w-full rounded-xl border-2 border-[#0f2722]/45 bg-[#14302a] px-3 py-2.5 text-[10px] font-semibold text-[#f3e3c3] active:translate-y-px"
         style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
         type="button"
       >
@@ -378,7 +378,7 @@ async function handleShare() {
                   Quick feedback
                 </div>
                 <button
-                  className="rounded-xl border border-[#d69b3b] bg-[#14302a] px-3 py-2 text-[13px] font-semibold text-[#f3e3c3] active:translate-y-[1px]"
+                  className="rounded-xl border border-[#d69b3b] bg-[#14302a] px-3 py-2 text-[13px] font-semibold text-[#f3e3c3] active:translate-y-px"
                   style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
                   onClick={() => {
                     if (saving) return;

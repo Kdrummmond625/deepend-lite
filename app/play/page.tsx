@@ -75,7 +75,7 @@ export default function PlayPage() {
                   bg-[#0f2722]
                   px-4 py-4
                   transition-transform duration-150
-                  active:translate-y-[1px]
+                  active:translate-y-px
                 "
                 style={{
                   // ultra-subtle “flat” highlight without glass/blur
@@ -109,11 +109,11 @@ export default function PlayPage() {
                   {/* flat arrow button */}
                   <div
                     className="
-                      grid h-11 w-11 flex-shrink-0 place-items-center
+                      grid h-11 w-11 shrink-0 place-items-center
                       rounded-2xl 
                       text-[#d69b3b]
                       transition-transform duration-150
-                      group-hover:translate-x-[1px]
+                      group-hover:translate-x-px
                     "
                     style={{
                       boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)",
@@ -136,7 +136,7 @@ export default function PlayPage() {
             <div className="grid grid-cols-2 gap-2">
               <Link href="/" className="block">
                 <button
-                  className="w-full rounded-2xl border border-[#0f231f] bg-[#14302a] px-4 py-4 text-[15px] font-semibold text-[#f3e3c3] active:translate-y-[1px]"
+                  className="w-full rounded-2xl border border-[#0f231f] bg-[#14302a] px-4 py-4 text-[15px] font-semibold text-[#f3e3c3] active:translate-y-px"
                   style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
                   type="button"
                 >
@@ -146,7 +146,7 @@ export default function PlayPage() {
 
               <Link href="/end" className="block">
                 <button
-                  className="w-full rounded-2xl border border-[#7d2c20] bg-[#a93b29] px-4 py-4 text-[15px] font-semibold text-[#f3e3c3] active:translate-y-[1px]"
+                  className="w-full rounded-2xl border border-[#7d2c20] bg-[#a93b29] px-4 py-4 text-[15px] font-semibold text-[#f3e3c3] active:translate-y-px"
                   type="button"
                 >
                   End Game

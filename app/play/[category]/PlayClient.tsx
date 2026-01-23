@@ -151,7 +151,7 @@ export default function PlayClient({ category, label }: Props) {
           <div className="flex items-center justify-between gap-3">
             <Link href="/play" className="shrink-0">
               <button
-                className="rounded-2xl border border-[#0f231f] bg-[#14302a] px-3.5 py-2.5 text-[13px] font-semibold text-[#f3e3c3] active:translate-y-[1px]"
+                className="rounded-2xl border border-[#0f231f] bg-[#14302a] px-3.5 py-2.5 text-[13px] font-semibold text-[#f3e3c3] active:translate-y-px"
                 style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
                 type="button"
                 aria-label="Change category"
@@ -163,7 +163,7 @@ export default function PlayClient({ category, label }: Props) {
             <button
               type="button"
               onClick={() => setTipsOpen(true)}
-              className="rounded-2xl border border-[#0f231f] bg-[#14302a] px-3.5 py-2.5 text-[13px] font-semibold text-[#f3e3c3] active:translate-y-[1px]"
+              className="rounded-2xl border border-[#0f231f] bg-[#14302a] px-3.5 py-2.5 text-[13px] font-semibold text-[#f3e3c3] active:translate-y-px"
               style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
               aria-label="Card type tips"
             >
@@ -172,7 +172,7 @@ export default function PlayClient({ category, label }: Props) {
 
             <Link href="/end" className="shrink-0">
               <button
-                className="rounded-2xl border border-[#0f231f] bg-[#14302a] px-3.5 py-2.5 text-[13px] font-semibold text-[#f3e3c3]/90 active:translate-y-[1px]"
+                className="rounded-2xl border border-[#0f231f] bg-[#14302a] px-3.5 py-2.5 text-[13px] font-semibold text-[#f3e3c3]/90 active:translate-y-px"
                 style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.08)" }}
                 type="button"
                 aria-label="End game"
@@ -238,7 +238,7 @@ export default function PlayClient({ category, label }: Props) {
                 <div className="space-y-3">
                   <p className="text-sm text-[#a93b29]">{error}</p>
                   <button
-                    className="w-full rounded-2xl border border-[#d69b3b] bg-[#14302a] px-4 py-3 text-[15px] font-semibold text-[#f3e3c3] active:translate-y-[1px]"
+                    className="w-full rounded-2xl border border-[#d69b3b] bg-[#14302a] px-4 py-3 text-[15px] font-semibold text-[#f3e3c3] active:translate-y-px"
                     style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
                     onClick={() => fetchCard("retry")}
                     type="button"
@@ -299,7 +299,7 @@ export default function PlayClient({ category, label }: Props) {
               <div className="flex items-center justify-between">
                 <div className="text-[11px] tracking-[0.24em] uppercase text-[#f3e3c3]/60"></div>
                 <button
-                  className="rounded-xl border border-[#14302a] bg-[#14302a] px-3 py-2 text-[13px] font-semibold text-[#f3e3c3] active:translate-y-[1px]"
+                  className="rounded-xl border border-[#14302a] bg-[#14302a] px-3 py-2 text-[13px] font-semibold text-[#f3e3c3] active:translate-y-px"
                   style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
                   onClick={() => setTipsOpen(false)}
                   type="button"

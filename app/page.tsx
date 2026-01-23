@@ -239,7 +239,7 @@ export default function Home() {
             <div className="mt-6 text-center">
               <div className="text-[15px] leading-relaxed text-[#f3e3c3]/80">
                 {typed}
-                <span className="ml-1 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-[#a93b29]" />
+                <span className="ml-1 inline-block h-[1em] w-0.5 translate-y-0.5 animate-pulse bg-[#a93b29]" />
               </div>
             </div>
 
@@ -282,7 +282,7 @@ export default function Home() {
 
       {/* HOW TO PLAY MODAL (tabbed bottom sheet) */}
       {howOpen ? (
-        <div className="fixed inset-0 z-[60]">
+        <div className="fixed inset-0 z-60">
           {/* overlay */}
           <button
             type="button"
