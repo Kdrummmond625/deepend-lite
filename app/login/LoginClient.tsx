@@ -23,8 +23,11 @@ export default function LoginPage() {
     setErr(null);
     setSending(true);
 
-    const redirectTo =
-      `${window.location.origin}/auth/callback?next=${encodeURIComponent(from)}`;
+    const base = process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
+
+const redirectTo =
+  `${base}/auth/callback?next=${encodeURIComponent(from)}`;
+
 
     const { error } = await supabaseBrowser.auth.signInWithOtp({
       email,
