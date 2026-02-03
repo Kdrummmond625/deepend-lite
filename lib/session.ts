@@ -61,3 +61,40 @@ function isUuid(value: string): boolean {
     value
   );
 }
+
+const RUN_STARTED_KEY = "deependLite.runStartedAt";
+const CARDS_SEEN_KEY = "deependLite.cardsSeen";
+
+export function startRun() {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(RUN_STARTED_KEY, String(Date.now()));
+  localStorage.setItem(CARDS_SEEN_KEY, "0");
+}
+
+export function getRunStats() {
+  if (typeof window === "undefined") {
+    return { runStartedAt: null as number | null, cardsSeen: 0 };
+  }
+  const runStartedAtRaw = localStorage.getItem(RUN_STARTED_KEY);
+  const cardsSeenRaw = localStorage.getItem(CARDS_SEEN_KEY);
+
+  const runStartedAt = runStartedAtRaw ? Number(runStartedAtRaw) : null;
+  const cardsSeen = cardsSeenRaw ? Number(cardsSeenRaw) : 0;
+
+  return {
+    runStartedAt: Number.isFinite(runStartedAt as number) ? runStartedAt : null,
+    cardsSeen: Number.isFinite(cardsSeen) ? cardsSeen : 0,
+  };
+}
+
+export function incrementCardsSeen() {
+  if (typeof window === "undefined") return;
+  const current = Number(localStorage.getItem(CARDS_SEEN_KEY) || "0");
+  localStorage.setItem(CARDS_SEEN_KEY, String((Number.isFinite(current) ? current : 0) + 1));
+}
+
+export function clearRunStats() {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(RUN_STARTED_KEY);
+  localStorage.removeItem(CARDS_SEEN_KEY);
+}

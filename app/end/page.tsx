@@ -3,18 +3,36 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { getOrCreateSession } from "@/lib/session";
+import { getOrCreateSession, getRunStats, clearRunStats } from "@/lib/session";
 
 const FEEDBACK_FLAG = "deependLite.feedbackSubmitted";
-
-
- 
+const END_POLL_KEY = "deependLite.endPoll";
 
 const SOCIAL = {
   tiktok: "https://www.tiktok.com/@deependthegame",
   instagram: "https://www.instagram.com/deependthegame",
-  BuyCofee: "https://www.buymeacoffee.com/deependthegame",
+  buyCoffee: "https://www.buymeacoffee.com/deependthegame",
 };
+
+type DynamicMode = "solo" | "two_player" | "group_3_plus";
+type DeckId =
+  | "ask_assume"
+  | "guard_give"
+  | "keep_release"
+  | "push_pull"
+  | "past_present"
+  | "press_accept";
+
+function formatDuration(ms: number) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const hrs = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+
+  if (hrs > 0) return `${hrs}h ${mins}m`;
+  if (mins > 0) return `${mins}m ${secs}s`;
+  return `${secs}s`;
+}
 
 export default function EndPage() {
   const [hasSubmitted, setHasSubmitted] = useState(false);
@@ -27,41 +45,82 @@ export default function EndPage() {
 
   const session = useMemo(() => getOrCreateSession(), []);
   const sessionId = session.sessionId;
-  const sessionStartedAt = session.startedAt;
+  const sessionStartedAt = session.startedAt; // kept for feedback payload (optional)
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-const [shareToast, setShareToast] = useState<string | null>(null);
+  const [shareToast, setShareToast] = useState<string | null>(null);
 
-async function handleShare() {
-  const url =
-    typeof window !== "undefined"
-      ? window.location.origin + "/play"
-      : "https://www.deependthegame.com/play";
+  // session stats (from /play -> /end, not auth session time)
+  const [timePlayedLabel, setTimePlayedLabel] = useState<string>("—");
+  const [cardsSeenTotal, setCardsSeenTotal] = useState<number>(0);
 
-  const data = {
-    title: "Deep End (Lite)",
-    text:
-      "The web version will only be live for a limited time — don’t miss out. Play Deep End (Lite):",
-    url,
-  };
+  // poll
+  const [favoriteDeck, setFavoriteDeck] = useState<DeckId | "">("");
+  const [dynamicMode, setDynamicMode] = useState<DynamicMode | "">("");
+  const [pollSaved, setPollSaved] = useState(false);
+  const [pollSaving, setPollSaving] = useState(false);
+  const [pollError, setPollError] = useState<string | null>(null);
 
-  try {
-    if (navigator.share) {
-      await navigator.share(data);
-      return;
+  const deckOptions = useMemo(
+    () =>
+      [
+        { id: "ask_assume", label: "Ask or Assume" },
+        { id: "guard_give", label: "Guard or Give" },
+        { id: "keep_release", label: "Keep or Release" },
+        { id: "push_pull", label: "Push or Pull" },
+        { id: "past_present", label: "Past or Present" },
+        { id: "press_accept", label: "Press or Accept" },
+      ] as const,
+    []
+  );
+
+  async function handleShare() {
+    const url =
+      typeof window !== "undefined"
+        ? window.location.origin + "/play"
+        : "https://www.deependthegame.com/play";
+
+    const data = { title: "Deep End (Lite)", text: "Play a round:", url };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(data);
+        return;
+      }
+
+      await navigator.clipboard.writeText(url);
+      setShareToast("Link copied.");
+      setTimeout(() => setShareToast(null), 2000);
+    } catch {
+      // no-op
     }
-
-    // fallback: copy link
-    await navigator.clipboard.writeText(url);
-    setShareToast("Link copied.");
-    setTimeout(() => setShareToast(null), 2000);
-  } catch {
-    // user canceled share sheet or blocked permission—do nothing
   }
-}
 
   useEffect(() => {
     setHasSubmitted(localStorage.getItem(FEEDBACK_FLAG) === "1");
+
+    // run stats from /play start -> now (end)
+    const { runStartedAt, cardsSeen } = getRunStats();
+    setCardsSeenTotal(cardsSeen ?? 0);
+
+    if (runStartedAt) {
+      setTimePlayedLabel(formatDuration(Date.now() - runStartedAt));
+    } else {
+      setTimePlayedLabel("—");
+    }
+
+    // restore poll if exists
+    const rawPoll = localStorage.getItem(END_POLL_KEY);
+    if (rawPoll) {
+      try {
+        const p = JSON.parse(rawPoll);
+        if (p?.favoriteDeck) setFavoriteDeck(p.favoriteDeck);
+        if (p?.dynamicMode) setDynamicMode(p.dynamicMode);
+        if (p?.saved) setPollSaved(true);
+      } catch {
+        // ignore
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -81,8 +140,6 @@ async function handleShare() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [modalOpen, saving]);
 
-  
-
   function openFeedback() {
     if (hasSubmitted) return;
     setError(null);
@@ -95,7 +152,7 @@ async function handleShare() {
 
     const trimmed = message.trim();
     if (!trimmed) {
-      setError("Type something first — even one sentence.");
+      setError("Add at least one sentence.");
       return;
     }
 
@@ -124,7 +181,7 @@ async function handleShare() {
       setModalOpen(false);
       setMessage("");
       setJustThanks(true);
-      setTimeout(() => setJustThanks(false), 2500);
+      setTimeout(() => setJustThanks(false), 2000);
     } catch (e: any) {
       setError(e?.message ?? "Something went wrong.");
     } finally {
@@ -132,12 +189,55 @@ async function handleShare() {
     }
   }
 
+  async function savePoll() {
+    setPollError(null);
+
+    if (!favoriteDeck || !dynamicMode) {
+      setPollError("Select both fields.");
+      return;
+    }
+
+    setPollSaving(true);
+
+    const endedAt = new Date().toISOString();
+    const { runStartedAt, cardsSeen } = getRunStats();
+    const durationMs =
+      runStartedAt && Number.isFinite(runStartedAt) ? Date.now() - runStartedAt : null;
+
+    const payload = {
+      favoriteDeck,
+      dynamicMode,
+      saved: true,
+      savedAt: endedAt,
+      sessionId,
+      sessionStartedAt,
+      endedAt,
+      durationMs,
+      cardsSeenTotal: cardsSeen ?? cardsSeenTotal,
+    };
+
+    localStorage.setItem(END_POLL_KEY, JSON.stringify(payload));
+    setPollSaved(true);
+
+    // optional server write (works only if you created /api/end)
+    try {
+      await fetch("/api/end", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).catch(() => null);
+    } finally {
+      setPollSaving(false);
+    }
+  }
+
+  const dynamics = ["Friends", "Family", "Strangers", "Romantic partners"];
+
   return (
     <main className="min-h-dvh bg-[#14302a] text-[#f3e3c3]">
-      {/* BACKDROP (flat + grain) */}
+      {/* BACKDROP */}
       <div className="pointer-events-none fixed inset-0 z-0">
         <div className="absolute inset-0 bg-[#14302a]" />
-
         <div
           className="absolute inset-0 opacity-[0.14] mix-blend-overlay"
           style={{
@@ -146,206 +246,253 @@ async function handleShare() {
             backgroundSize: "320px 320px",
           }}
         />
-
         <div className="absolute inset-0 [box-shadow:inset_0_0_180px_rgba(0,0,0,0.55)]" />
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-xl px-4 pt-4 pb-32">
-        {/* HUD */}
-        <header className="relative">
-          <div className="flex items-center justify-between gap-3">
-            <Link href="/play" className="shrink-0">
-              <button
-                className="rounded-2xl border border-[#d69b3b] bg-[#0f2722] px-3.5 py-2.5 text-[13px] font-semibold text-[#f3e3c3] active:translate-y-px"
-                style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
-                type="button"
-                aria-label="Back to decks"
-              >
-                ← Decks
-              </button>
-            </Link>
+      <div className="relative z-10 mx-auto w-full max-w-xl px-4 pt-4 pb-28">
+        {/* Header */}
+        <header className="flex items-center justify-between gap-3">
+          <Link
+            href="/play"
+            onClick={() => clearRunStats()}
+            className="shrink-0 rounded-2xl border border-[#d69b3b] bg-[#0f2722] px-3.5 py-2.5 text-[13px] font-semibold text-[#f3e3c3] active:translate-y-px"
+            style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
+            aria-label="Back to decks"
+          >
+            ← Decks
+          </Link>
 
-            <Link href="/" className="shrink-0">
-              <button
-                className="rounded-2xl border border-[#0f231f] bg-[#14302a] px-3.5 py-2.5 text-[13px] font-semibold text-[#f3e3c3]/90 active:translate-y-px"
-                style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.08)" }}
-                type="button"
-                aria-label="Home"
-              >
-                Home
-              </button>
-            </Link>
-          </div>
-
-          {/* Centered logo (matches your Play styling) */}
-          
+          <Link
+            href="/"
+            className="shrink-0 rounded-2xl border border-[#0f231f] bg-[#14302a] px-3.5 py-2.5 text-[13px] font-semibold text-[#f3e3c3]/85 active:translate-y-px"
+            style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.08)" }}
+            aria-label="Home"
+          >
+            Home
+          </Link>
         </header>
 
-        {/* Exit Prompt Card (flat, editorial) */}
+        {/* Main Card */}
         <section className="relative mt-8">
           <div
-            className="rounded-[26px] bg-[#0f2722] px-5 py-5"
+            className="rounded-[26px] bg-[#0f2722] px-5 py-6"
             style={{
               boxShadow:
                 "inset 0 1px 0 rgba(243,227,195,0.10), inset 0 -1px 0 rgba(0,0,0,0.22)",
             }}
           >
+            <h1 className="mt-6 mb-6 text-center font-serif text-[24px] leading-[1.15] tracking-[-0.01em] text-[#f3e3c3]">
+              Answers change faster than you’d expect
+            </h1>
 
-            <h2 className="mt-4 text-center font-serif text-[22px] leading-[1.15] tracking-[-0.01em] text-[#f3e3c3]">
-              <span className="text-[#f3e3c3]/90 font-medium">
-                Thank you for playing
-              </span>{" "}
-            </h2>
+            {/* Session stats */}
+            <div className="mt-2 rounded-[18px] border border-[#091715]/60 bg-[#14302a]/16 p-4">
+              <div className="text-center text-[12px] tracking-[0.22em] uppercase text-[#f3e3c3]/65">
+                Your Deep End Session
+              </div>
 
-            <div className="mt-10 text-center">
-            <div className="mx-auto grid h-40 w-40 place-items-center overflow-hidden ">
-              <Image
-                src="/icon-HP-logo.png"
-                alt="Deep End"
-                width={96}
-                height={96}
-                className="h-full w-full object-contain p-2"
-                priority
-              />
-            </div>
-          </div>
-
-            <div className="mx-auto mt-4 h-px w-16 bg-[#d69b3b]/70" />
-
-            <div className="mt-5 space-y-3 text-[18px] leading-relaxed text-[#f3e3c3]/75">
-              <p>
-                I made this game to promote emotional honesty in relationships. A
-                space where people can tell the small truths, listen
-                better, and learn to understand the people they share their life's with.
-              </p>
-
-              <p>
-                My hope for Deep End is to help people experience life together
-                with more awareness,respect, and fewer misunderstandings
-                that could’ve been avoided with curiosity led conversations.
-              </p>
+              <div className="mt-3 grid gap-2">
+                <div className="flex items-center justify-between">
+                  <div className="text-[13px] text-[#f3e3c3]/75">Time played</div>
+                  <div className="text-[13px] font-semibold text-[#f3e3c3]">
+                    {timePlayedLabel}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="text-[13px] text-[#f3e3c3]/75">Cards seen</div>
+                  <div className="text-[13px] font-semibold text-[#f3e3c3]">
+                    {cardsSeenTotal}
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* Limited-time + share ask */}
-<div className="mt-8 rounded-[22px] p-4">
-  <div className="text-[16px] text-center underline underline-offset-4 tracking-[0.22em] uppercase text-[#a93b29]">
-    The web version will only be live for a limited time - Dont miss out
-  </div>
+            {/* Dynamics chips (info only) */}
+            <div className="mt-5 rounded-[18px] border border-[#091715]/60 bg-[#14302a]/16 p-4">
+              <div className="text-center text-[14px] tracking-[0.22em] uppercase text-[#f3e3c3]/65">
+                Play Deep End in different dynamics
+              </div>
 
-  <ul className="mt-5 space-y-3 text-[14px] leading-relaxed text-[#f3e3c3]/80">
-  <li>
-    <span className="font-semibold text-[#f3e3c3]">Follow</span> for updates + drops
-  </li>
-  <li>
-    <span className="font-semibold text-[#f3e3c3]">Post</span> your moment using{" "}
-    <span className="font-semibold text-[#a93b29]">#deependthegame</span>
-  </li>
-  <li>
-    <span className="font-semibold text-[#f3e3c3]">Share</span> the game with friends and family
-  </li>
-  <li>
-    <span className="font-semibold text-[#f3e3c3]">Support</span> the launch of the physical deck
-  </li>
-</ul>
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
+                {dynamics.map((d) => (
+                  <span
+                    key={d}
+                    className="rounded-full bg-transparent px-3 py-1 text-[13px] font-semibold text-[#f3e3c3]/85"
+                  >
+                    {d}
+                  </span>
+                ))}
+              </div>
+            </div>
 
+            {/* Logo */}
+            <div className="mt-7 flex justify-center">
+              <div className="grid h-60 w-60 place-items-center overflow-hidden rounded-2xl">
+                <Image
+                  src="/icon-HP-logo.png"
+                  alt="Deep End"
+                  width={100}
+                  height={100}
+                  className="h-full w-full object-contain p-2"
+                  priority
+                />
+              </div>
+            </div>
 
-  {/* Actions */}
-  <div className="mt-6 grid grid-cols-2 gap-2">
-    {/* Share (native share sheet on phones) */}
-    <button
-      onClick={handleShare}
-      className="w-full rounded-xl border-2 border-[#0f2722]/45 bg-[#14302a] px-3 py-2.5 text-[12px] font-semibold text-[#f3e3c3] active:translate-y-px"
-      style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
-      type="button"
-    >
-      Share
-    </button>
+            {/* Poll */}
+            <div className="mt-6 rounded-[18px] border border-[#091715]/60 bg-[#14302a]/14 p-4">
+              <div className="text-center text-[12px] tracking-[0.22em] uppercase text-[#f3e3c3]/65">
+                Quick poll
+              </div>
 
-    <a href={SOCIAL.instagram} target="_blank" rel="noreferrer" className="block">
-      <button
-        className="w-full rounded-xl border-2 border-[#0f2722]/45 bg-[#14302a] px-3 py-2.5 text-[12px] font-semibold text-[#f3e3c3] active:translate-y-px"
-        style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
-        type="button"
-      >
-        Instagram
-      </button>
-    </a>
+              <div className="mt-3 grid gap-3">
+                <div className="grid gap-2">
+                  <label className="text-[13px] text-[#f3e3c3]/75">Favorite deck</label>
+                  <select
+                    value={favoriteDeck}
+                    onChange={(e) => setFavoriteDeck(e.target.value as any)}
+                    className="w-full rounded-2xl border border-[#0f231f] bg-[#14302a] px-4 py-3 text-[14px] text-[#f3e3c3]"
+                  >
+                    <option value="">Select…</option>
+                    {deckOptions.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-    <a href={SOCIAL.tiktok} target="_blank" rel="noreferrer" className="block">
-      <button
-        className="w-full rounded-xl border-2 border-[#0f2722]/45 bg-[#14302a] px-3 py-2.5 text-[12px] font-semibold text-[#f3e3c3] active:translate-y-px"
-        style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
-        type="button"
-      >
-        TikTok
-      </button>
-    </a>
+                <div className="grid gap-2">
+                  <label className="text-[13px] text-[#f3e3c3]/75">Group type</label>
+                  <select
+                    value={dynamicMode}
+                    onChange={(e) => setDynamicMode(e.target.value as any)}
+                    className="w-full rounded-2xl border border-[#0f231f] bg-[#14302a] px-4 py-3 text-[14px] text-[#f3e3c3]"
+                  >
+                    <option value="">Select…</option>
+                    <option value="solo">Solo</option>
+                    <option value="two_player">2-player</option>
+                    <option value="group_3_plus">3+ group</option>
+                  </select>
+                </div>
 
-    {/* Make Support span full width so it feels primary */}
-    <a
-      href={SOCIAL.BuyCofee}
-      target="_blank"
-      rel="noreferrer"
-      className="block "
-    >
-      <button
-        className="w-full rounded-xl border-2 border-[#0f2722]/45 bg-[#14302a] px-3 py-2.5 text-[10px] font-semibold text-[#f3e3c3] active:translate-y-px"
-        style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
-        type="button"
-      >
-        Support the Physical Game
-      </button>
-    </a>
-  </div>
+                {pollError ? (
+                  <div className="text-center text-[13px] text-[#a93b29]">{pollError}</div>
+                ) : null}
 
-  {shareToast ? (
-    <div className="mt-3 text-center text-[12px] text-[#f3e3c3]/70">
-      {shareToast}
-    </div>
-  ) : null}
+                <button
+                  onClick={savePoll}
+                  disabled={pollSaving || !favoriteDeck || !dynamicMode}
+                  className="w-full rounded-2xl border border-[#7d2c20] bg-[#a93b29] px-4 py-4 text-[15px] font-extrabold text-[#f3e3c3] disabled:opacity-60 active:translate-y-px"
+                  type="button"
+                >
+                  {pollSaved ? "Saved" : pollSaving ? "Saving…" : "Save"}
+                </button>
+              </div>
+            </div>
+
+            <div className="mx-auto mt-6 h-px w-16 bg-[#d69b3b]/70" />
+
+            <div className="mt-6 text-center font-serif text-[18px] leading-[1.25] text-[#f3e3c3]">
+              The same questions. Different people. Better conversations.
+            </div>
+
+            {/* Actions */}
+            <div className="mt-7 grid grid-cols-2 gap-2">
+              <Link
+                href="/play"
+                onClick={() => clearRunStats()}
+                className="w-full rounded-2xl border border-[#0f231f] bg-[#f3e3c3] px-4 py-4 text-center text-[15px] font-extrabold text-[#0f2722] active:translate-y-px"
+                aria-label="Play again"
+              >
+                Play Again
+              </Link>
+
+              <button
+                onClick={handleShare}
+                className="w-full rounded-2xl border border-[#d69b3b] bg-[#14302a] px-4 py-4 text-[15px] font-extrabold text-[#f3e3c3] active:translate-y-px"
+                style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
+                type="button"
+              >
+                Share
+              </button>
+            </div>
+
+            {shareToast ? (
+              <div className="mt-3 text-center text-[12px] text-[#f3e3c3]/70" aria-live="polite">
+                {shareToast}
+              </div>
+            ) : null}
+
+            {/* Feedback */}
+            <div className="mt-6 rounded-[18px] border border-[#091715]/60 bg-[#14302a]/14 p-4">
+              <div className="text-center text-[12px] tracking-[0.22em] uppercase text-[#f3e3c3]/65">
+                One thing to improve
+              </div>
+
+              <div className="mt-3">
+                {!hasSubmitted ? (
+                  <button
+                    onClick={openFeedback}
+                    className="w-full rounded-2xl border border-[#091715]/60 bg-transparent px-4 py-3 text-[14px] font-semibold text-[#f3e3c3] active:translate-y-px"
+                    type="button"
+                  >
+                    Leave feedback
+                  </button>
+                ) : (
+                  <div className="grid place-items-center rounded-2xl border border-[#d69b3b] bg-transparent px-4 py-3 text-[13px] font-semibold text-[#f3e3c3]/80">
+                    {justThanks ? "Received." : "Feedback received."}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Follow / Support */}
+            <div className="mt-6 text-center text-[13px] text-[#f3e3c3]/75">
+              <div className="text-[12px] tracking-[0.22em] uppercase text-[#f3e3c3]/55">
+                Follow / Support
+              </div>
+
+              <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-2">
+                <a
+                  href={SOCIAL.instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline decoration-[#d69b3b]/60 underline-offset-4"
+                >
+                  Instagram
+                </a>
+                <span className="text-[#f3e3c3]/35">•</span>
+                <a
+                  href={SOCIAL.tiktok}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline decoration-[#d69b3b]/60 underline-offset-4"
+                >
+                  TikTok
+                </a>
+                <span className="text-[#f3e3c3]/35">•</span>
+                <a
+                  href={SOCIAL.buyCoffee}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline decoration-[#d69b3b]/60 underline-offset-4"
+                >
+                  Buy me a coffee
+                </a>
+              </div>
             </div>
           </div>
         </section>
       </div>
 
-      {/* Bottom Dock (flat) */}
-      <div className="fixed inset-x-0 bottom-0 z-50">
-        <div className="mx-auto w-full max-w-xl px-4 pb-[max(14px,env(safe-area-inset-bottom))]">
-            <div className="grid grid-cols-2 gap-2">
-              <Link href="/play" className="block">
-                <button
-                  className="w-full rounded-2xl border border-[#0f231f] bg-[#f3e3c3] px-4 py-4 text-[15px] font-extrabold text-[#0f2722] active:translate-y-px"
-                  type="button"
-                >
-                  Play Again
-                </button>
-              </Link>
-
-              {!hasSubmitted ? (
-                <button
-                  onClick={openFeedback}
-                  className="w-full rounded-2xl border border-[#14302a] bg-[#14302a] px-4 py-4 text-[15px] font-extrabold text-[#f3e3c3] active:translate-y-px"
-                  style={{ boxShadow: "inset 0 1px 0 rgba(243,227,195,0.10)" }}
-                  type="button"
-                >
-                  Feedback
-                </button>
-              ) : (
-                <div className="grid place-items-center rounded-2xl border border-[#d69b3b] bg-[#14302a] px-4 py-4 text-[13px] font-semibold text-[#f3e3c3]/80">
-                  {justThanks ? "Feedback received. 🖤" : "Feedback received."}
-                </div>
-              )}
-            </div>
-        </div>
-      </div>
-
-      {/* Modal -> Bottom Sheet (flat, matches theme) */}
+      {/* Feedback Modal */}
       {modalOpen ? (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Leave feedback"
-          className="fixed inset-0 z-60"
+          className="fixed inset-0 z-[60]"
           onMouseDown={(e) => {
             if (saving) return;
             if (e.target === e.currentTarget) {
@@ -375,7 +522,7 @@ async function handleShare() {
             >
               <div className="flex items-center justify-between gap-3">
                 <div className="text-[11px] tracking-[0.24em] uppercase text-[#f3e3c3]/65">
-                  Quick feedback
+                  Feedback
                 </div>
                 <button
                   className="rounded-xl border border-[#d69b3b] bg-[#14302a] px-3 py-2 text-[13px] font-semibold text-[#f3e3c3] active:translate-y-px"
@@ -392,7 +539,7 @@ async function handleShare() {
               </div>
 
               <div className="mt-3 text-[15px] font-semibold text-[#f3e3c3]">
-                Tell me what you think...
+                What worked? What didn’t?
               </div>
 
               <textarea
@@ -405,9 +552,7 @@ async function handleShare() {
                 className="mt-3 w-full resize-y rounded-2xl border border-[#d69b3b] bg-[#14302a] p-3 text-[15px] text-[#f3e3c3] placeholder:text-[#f3e3c3]/40 outline-none focus:border-[#d69b3b]"
               />
 
-              {error ? (
-                <p className="mt-3 text-[13px] text-[#a93b29]">{error}</p>
-              ) : null}
+              {error ? <p className="mt-3 text-[13px] text-[#a93b29]">{error}</p> : null}
 
               <div className="mt-3 grid gap-2">
                 <button
@@ -432,10 +577,6 @@ async function handleShare() {
                 >
                   Cancel
                 </button>
-              </div>
-
-              <div className="mt-3 text-[12px] text-[#f3e3c3]/60">
-                Tip: you can be brutal. I can take it.
               </div>
             </div>
           </div>

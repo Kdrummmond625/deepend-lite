@@ -2,30 +2,16 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-type Mode = "typing" | "deleting";
 type HowTab = "ways" | "steps" | "types";
 
 export default function Home() {
-  // Header stays present at all times (no typing)
-  const headerLine1 = "What happens";
-  const headerLine2 = "when?";
+  // --- LANDING COPY (STATIC, NO TYPEWRITER) ---
+  const headerLine1 = "Say the honest answer first";
+  const headerLine2 = "";
 
-  // Only these lines type + delete backwards, looping forever
-  const lines = useMemo(
-    () => [
-      "Things get layered",
-      "Patterns get louder",
-      "Comfort hides intent",
-      "Truth becomes subjective",
-    ],
-    []
-  );
-
-  const [lineIndex, setLineIndex] = useState(0);
-  const [charIndex, setCharIndex] = useState(0);
-  const [mode, setMode] = useState<Mode>("typing");
+  const supportingLine = "Pick a deck. Pull a card. Respond.";
 
   // Modal state
   const [howOpen, setHowOpen] = useState(false);
@@ -33,39 +19,6 @@ export default function Home() {
   const [openType, setOpenType] = useState<string | null>("1) Stance");
 
   const sheetRef = useRef<HTMLDivElement | null>(null);
-
-  // ----- TIMING (slower, cleaner) -----
-  const TYPE_MS = 70; // typing speed
-  const DELETE_MS = 38; // delete speed (a bit faster than typing)
-  const HOLD_FULL_MS = 900; // pause when a line is fully typed
-  const HOLD_EMPTY_MS = 220; // pause after fully deleted
-
-  useEffect(() => {
-    const current = lines[lineIndex] ?? "";
-    let t: ReturnType<typeof setTimeout>;
-
-    if (mode === "typing") {
-      if (charIndex < current.length) {
-        t = setTimeout(() => setCharIndex((c) => c + 1), TYPE_MS);
-      } else {
-        t = setTimeout(() => setMode("deleting"), HOLD_FULL_MS);
-      }
-    } else {
-      if (charIndex > 0) {
-        t = setTimeout(() => setCharIndex((c) => c - 1), DELETE_MS);
-      } else {
-        t = setTimeout(() => {
-          setMode("typing");
-          setLineIndex((i) => (i + 1) % lines.length);
-        }, HOLD_EMPTY_MS);
-      }
-    }
-
-    return () => clearTimeout(t);
-  }, [mode, charIndex, lineIndex, lines]);
-
-  const currentLine = lines[lineIndex] ?? "";
-  const typed = currentLine.slice(0, charIndex);
 
   // Focus sheet on open + allow ESC to close
   useEffect(() => {
@@ -83,14 +36,7 @@ export default function Home() {
     };
   }, [howOpen]);
 
-  // Helpers (inside Home so they can use state without extra props)
-  function TabButton({
-    label,
-    value,
-  }: {
-    label: string;
-    value: HowTab;
-  }) {
+  function TabButton({ label, value }: { label: string; value: HowTab }) {
     const active = howTab === value;
 
     return (
@@ -137,9 +83,7 @@ export default function Home() {
           aria-expanded={isOpen}
         >
           <div>
-            <div className="text-[15px] font-semibold text-[#f3e3c3]">
-              {title}
-            </div>
+            <div className="text-[15px] font-semibold text-[#f3e3c3]">{title}</div>
             <div className="mt-1 text-[13px] leading-relaxed text-[#f3e3c3]/75">
               {subtitle}
             </div>
@@ -175,11 +119,10 @@ export default function Home() {
 
   return (
     <main className="min-h-dvh bg-[#14302a] text-[#f3e3c3]">
-      {/* BACKDROP (flat + grain) */}
+      {/* BACKDROP */}
       <div className="pointer-events-none fixed inset-0 z-0">
         <div className="absolute inset-0 bg-[#14302a]" />
 
-        {/* Grain overlay (PNG) */}
         <div
           className="absolute inset-0 opacity-[0.14] mix-blend-overlay"
           style={{
@@ -189,7 +132,6 @@ export default function Home() {
           }}
         />
 
-        {/* Optional vignette */}
         <div className="absolute inset-0 [box-shadow:inset_0_0_180px_rgba(0,0,0,0.55)]" />
       </div>
 
@@ -198,7 +140,7 @@ export default function Home() {
         <header className="flex items-center justify-between gap-4">
           <div>
             <div className="text-[11px] tracking-[0.24em] uppercase text-[#f3e3c3]/70">
-              Deep End (Lite)
+              Deep End
             </div>
             <div className="mt-1 text-[12px] text-[#f3e3c3]/60">
               Session: <span className="text-[#f3e3c3]/70">Ready</span>
@@ -228,26 +170,16 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Static headline */}
+            {/* Updated headline */}
             <h1 className="mt-7 text-center font-serif text-[44px] leading-[0.92] tracking-[-0.02em] text-[#f3e3c3]">
               {headerLine1}
-              <br />
-              {headerLine2}
             </h1>
 
-            {/* Type + delete (one line only, not pill-stacked) */}
+            {/* Static supporting line */}
             <div className="mt-6 text-center">
               <div className="text-[15px] leading-relaxed text-[#f3e3c3]/80">
-                {typed}
-                <span className="ml-1 inline-block h-[1em] w-0.5 translate-y-0.5 animate-pulse bg-[#a93b29]" />
+                {supportingLine}
               </div>
-            </div>
-
-            {/* Start line */}
-            <div className="mt-10 text-center font-serif text-[34px] leading-[0.98] tracking-[-0.02em] text-[#f3e3c3]">
-              Find out…
-              <br />
-              Press play
             </div>
           </div>
         </div>
@@ -267,7 +199,6 @@ export default function Home() {
               </button>
             </Link>
 
-            {/* Replace About The Game with How to Play (modal) */}
             <button
               type="button"
               onClick={openHowToPlay}
@@ -280,10 +211,9 @@ export default function Home() {
         </div>
       </div>
 
-      {/* HOW TO PLAY MODAL (tabbed bottom sheet) */}
+      {/* HOW TO PLAY MODAL (unchanged) */}
       {howOpen ? (
         <div className="fixed inset-0 z-60">
-          {/* overlay */}
           <button
             type="button"
             aria-label="Close"
@@ -297,18 +227,14 @@ export default function Home() {
               tabIndex={-1}
               role="dialog"
               aria-modal="true"
-              aria-label="How to play Deep End (Lite)"
+              aria-label="How to play Deep End"
               className="rounded-[26px] border border-[#091715]/60 bg-[#0f2722] shadow-[0_30px_140px_rgba(0,0,0,0.55)] outline-none"
-              onMouseDown={(e) => {
-                // prevent accidental close when clicking inside
-                e.stopPropagation();
-              }}
+              onMouseDown={(e) => e.stopPropagation()}
               style={{
                 boxShadow:
                   "inset 0 1px 0 rgba(243,227,195,0.10), 0 30px 140px rgba(0,0,0,0.55)",
               }}
             >
-              {/* Header (sticky) */}
               <div className="sticky top-0 z-10 rounded-t-[26px] border-b border-[#091715]/60 bg-[#0f2722] px-4 pt-4 pb-3">
                 <div className="flex items-center justify-between">
                   <div className="text-[11px] tracking-[0.24em] uppercase text-[#f3e3c3]/70">
@@ -323,7 +249,6 @@ export default function Home() {
                   </button>
                 </div>
 
-                {/* Tabs */}
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   <TabButton label="Ways" value="ways" />
                   <TabButton label="Steps" value="steps" />
@@ -331,9 +256,7 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Content (scroll) */}
               <div className="max-h-[70vh] overflow-y-auto px-4 pb-4">
-                {/* WAYS */}
                 {howTab === "ways" ? (
                   <div className="pt-4">
                     <p className="text-[14px] leading-relaxed text-[#f3e3c3]/80">
@@ -372,7 +295,6 @@ export default function Home() {
                   </div>
                 ) : null}
 
-                {/* STEPS */}
                 {howTab === "steps" ? (
                   <div className="pt-4">
                     <div className="rounded-2xl border border-[#091715]/60 bg-[#14302a]/35 p-4">
@@ -384,8 +306,8 @@ export default function Home() {
                         <li>Decide how you want to play</li>
                         <li>Pick your category</li>
                         <li>Respond to your card</li>
-                         <li>Other players take turns answering</li>
-                         <li>Repeat steps 2-4</li>
+                        <li>Other players take turns answering</li>
+                        <li>Repeat steps 2-4</li>
                       </ol>
 
                       <p className="mt-4 text-[13px] leading-relaxed text-[#f3e3c3]/75">
@@ -396,7 +318,6 @@ export default function Home() {
                   </div>
                 ) : null}
 
-                {/* CARD TYPES */}
                 {howTab === "types" ? (
                   <div className="pt-4 space-y-3">
                     <TypeAccordion
@@ -417,17 +338,15 @@ export default function Home() {
 
                     <TypeAccordion
                       title="3) Questions"
-                      subtitle="This one is simple: answer the question. Add as much or little context as needed."
+                      subtitle="Answer the question. Add as much or little context as needed."
                       exampleTitle="Example: Does it hurt more to stay or start over?"
-                      exampleBody={`Answer: "Start over." I find it difficult to remove people from my life.`}
-                      tip="Tip: be honest when you answer people can and may call you out."
+                      exampleBody={`Answer: "Start over."`}
+                      tip="Tip: answer honestly. People may call you out."
                     />
-
                   </div>
                 ) : null}
               </div>
 
-              {/* Footer */}
               <div className="border-t border-[#091715]/60 px-4 py-3">
                 <Link href="/play" className="block">
                   <button
