@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
 export async function POST(req: Request) {
-  const origin = req.headers.get("origin") || "http://localhost:3000";
+  const origin = req.headers.get("origin");
   const cookieStore = await cookies();
 
   const supabase = createServerClient(
