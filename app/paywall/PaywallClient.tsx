@@ -13,11 +13,18 @@ export default function PaywallClient() {
   const router = useRouter();
 
   const backTo = useMemo(() => "/play", []);
-  const from = useMemo(() => {
+
+  // This is the deck route they were trying to access (ex: /play/press_accept)
+  const deckTarget = useMemo(() => {
     const raw = (sp.get("from") || "").trim();
     if (raw.startsWith("/play")) return raw;
     return "/play";
   }, [sp]);
+
+  // IMPORTANT: after login, come back to PAYWALL (not to /play)
+  const returnToPaywall = useMemo(() => {
+    return `/paywall?from=${encodeURIComponent(deckTarget)}`;
+  }, [deckTarget]);
 
   useEffect(() => {
     let alive = true;
@@ -40,7 +47,7 @@ export default function PaywallClient() {
 
   async function unlock() {
     if (authState !== "signed_in") {
-      router.push(`/login?from=${encodeURIComponent(from)}`);
+      router.push(`/login?from=${encodeURIComponent(returnToPaywall)}`);
       return;
     }
 
@@ -63,7 +70,7 @@ export default function PaywallClient() {
         <div className="mt-10 grid gap-3">
           {authState !== "signed_in" && (
             <Link
-              href={`/login?from=${encodeURIComponent(from)}`}
+              href={`/login?from=${encodeURIComponent(returnToPaywall)}`}
               className="w-full rounded-2xl border border-[#0f231f] bg-[#14302a] px-4 py-4 text-center text-[15px] font-semibold text-[#f3e3c3] active:translate-y-px"
             >
               Sign in to unlock
