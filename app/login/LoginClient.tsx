@@ -24,10 +24,7 @@ export default function LoginPage() {
     setSending(true);
 
     const base = process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
-
-const redirectTo =
-  `${base}/auth/callback?next=${encodeURIComponent(from)}`;
-
+    const redirectTo = `${base}/auth/callback?next=${encodeURIComponent(from)}`;
 
     const { error } = await supabaseBrowser.auth.signInWithOtp({
       email,
@@ -44,6 +41,20 @@ const redirectTo =
     setSent(true);
   }
 
+  async function google() {
+    setErr(null);
+
+    const base = process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
+    const redirectTo = `${base}/auth/callback?next=${encodeURIComponent(from)}`;
+
+    const { error } = await supabaseBrowser.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo },
+    });
+
+    if (error) setErr(error.message);
+  }
+
   function back() {
     router.push(from);
   }
@@ -53,14 +64,27 @@ const redirectTo =
       <div className="mx-auto w-full max-w-xl px-4 pt-14 pb-10">
         <h1 className="font-serif text-[34px] leading-[1.05]">Sign in</h1>
         <p className="mt-2 text-[14px] text-[#f3e3c3]/75">
-          Magic link to restore access across devices.
+          Magic link to login or restore access across devices.
         </p>
 
         <div className="mt-8 grid gap-3">
+          {/* NEW: Google (no change to your supabaseBrowser usage pattern) */}
+          <button
+            onClick={google}
+            className="w-full rounded-2xl border border-[#0f231f] bg-[#14302a] px-4 py-4 text-[15px] font-semibold text-[#f3e3c3]"
+            type="button"
+          >
+            Continue with Google
+          </button>
+
+          <div className="my-1 text-center text-[12px] text-[#f3e3c3]/50">
+            or
+          </div>
+
           <input
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@email.com"
+            placeholder="your@email.com"
             className="w-full rounded-2xl border border-[#0f231f] bg-[#0e211d] px-4 py-4 text-[15px] text-[#f3e3c3] outline-none"
           />
 
@@ -73,8 +97,9 @@ const redirectTo =
             {sending ? "Sending…" : "Send magic link"}
           </button>
 
+          {/* uses your existing from logic */}
           <button
-            onClick={back}
+            onClick={() => router.back()}
             className="w-full rounded-2xl border border-[#0f231f] bg-[#14302a] px-4 py-4 text-[15px] font-semibold text-[#f3e3c3]"
             type="button"
           >
@@ -83,15 +108,11 @@ const redirectTo =
 
           {sent && (
             <p className="mt-2 text-[13px] text-[#f3e3c3]/75">
-              Check your email and open the link.
+              Check your email and open the link to login or restore purchase.
             </p>
           )}
 
-          {err && (
-            <p className="mt-2 text-[13px] text-[#f3e3c3]">
-              {err}
-            </p>
-          )}
+          {err && <p className="mt-2 text-[13px] text-[#f3e3c3]">{err}</p>}
         </div>
       </div>
     </main>

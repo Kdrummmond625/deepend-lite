@@ -5,6 +5,8 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { canAccessDeck } from "@/lib/access";
 import { getOrCreateSession, startRun } from "@/lib/session";
+import { supabaseBrowser } from "@/lib/supabase-browser";
+import { useRouter } from "next/navigation";
 
 
 const CATEGORIES = [
@@ -19,6 +21,13 @@ const CATEGORIES = [
 export default function PlayPage() {
   const [signedIn, setSignedIn] = useState(false);
   const [hasFullAccess, setHasFullAccess] = useState(false);
+
+  const router = useRouter();
+
+async function signOut() {
+  await supabaseBrowser.auth.signOut();
+  window.location.href = "/play";
+}
 
   useEffect(() => {
     startRun()
@@ -133,7 +142,7 @@ export default function PlayPage() {
       {/* BOTTOM BAR (flat, no blur/glow) */}
       <div className="fixed inset-x-0 bottom-0 z-50">
         <div className="mx-auto w-full max-w-xl px-4 pb-[max(14px,env(safe-area-inset-bottom))]">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <Link href="/" className="block">
                 <button
                   className="w-full rounded-2xl border border-[#0f231f] bg-[#14302a] px-4 py-4 text-[15px] font-semibold text-[#f3e3c3] active:translate-y-px"
@@ -152,6 +161,23 @@ export default function PlayPage() {
                   End Game
                 </button>
               </Link>
+              {!signedIn ? (
+  <Link
+    href="/login?from=/play"
+    className="w-full rounded-2xl border border-[#0f231f] bg-[#14302a] px-4 py-4 text-center text-[15px] font-semibold text-[#f3e3c3]"
+  >
+    Sign in
+  </Link>
+) : (
+  <button
+    onClick={signOut}
+    className="w-full rounded-2xl border border-[#0f231f] bg-[#14302a] px-4 py-4 text-[15px] font-semibold text-[#f3e3c3]"
+    type="button"
+  >
+    Sign out
+  </button>
+)}
+
             </div>
         </div>
       </div>

@@ -41,7 +41,7 @@ export async function POST(req: Request) {
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     line_items: [{ price: priceId, quantity: 1 }],
-    allow_promotion_codes:true,
+    allow_promotion_codes: true,
     success_url: `${origin}/paywall/success`,
     cancel_url: `${origin}/paywall`,
     client_reference_id: user.id,
