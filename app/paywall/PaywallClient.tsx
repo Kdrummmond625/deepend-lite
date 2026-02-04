@@ -15,6 +15,7 @@ export default function PaywallClient() {
   const backTo = useMemo(() => "/play", []);
 
   // This is the deck route they were trying to access (ex: /play/press_accept)
+  
   const deckTarget = useMemo(() => {
     const raw = (sp.get("from") || "").trim();
     if (raw.startsWith("/play")) return raw;
