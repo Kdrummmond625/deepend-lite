@@ -137,17 +137,23 @@ export default function Home() {
 
       <div className="relative z-10 mx-auto w-full max-w-xl px-4 pt-4 pb-32">
         {/* HUD */}
-        <header className="flex items-center justify-between gap-4">
-          <div>
-            <div className="text-[11px] tracking-[0.24em] uppercase text-[#f3e3c3]/70">
-              Deep End
-            </div>
-            <div className="mt-1 text-[12px] text-[#f3e3c3]/60">
-              Session: <span className="text-[#f3e3c3]/70">Ready</span>
-            </div>
-          </div>
-        </header>
+       <header className="flex items-center justify-between gap-4">
+  <div>
+    <div className="text-[11px] tracking-[0.24em] uppercase text-[#f3e3c3]/70">
+      Deep End
+    </div>
+    <div className="mt-1 text-[12px] text-[#f3e3c3]/60">
+      Session: <span className="text-[#f3e3c3]/70">Ready</span>
+    </div>
+  </div>
 
+  <Link
+    href="/legal"
+    className="text-[11px] tracking-[0.18em] uppercase text-[#f3e3c3]/70 hover:text-[#f3e3c3]"
+  >
+    Legal
+  </Link>
+</header>
         <div className="mt-12">
           <div
             className="rounded-[26px] border-4 border-[#091715]/50 bg-[#0f2722] px-5 py-6"
