@@ -14,7 +14,9 @@ export async function POST(req: Request) {
   const body = await req.text();
   const sig = (await headers()).get("stripe-signature");
 
-  if (!sig) return NextResponse.json({ message: "Missing signature" }, { status: 400 });
+  if (!sig) {
+    return NextResponse.json({ message: "Missing signature" }, { status: 400 });
+  }
 
   let event: Stripe.Event;
   try {
@@ -22,7 +24,6 @@ export async function POST(req: Request) {
       body,
       sig,
       process.env.STRIPE_WEBHOOK_SECRET!
-      
     );
   } catch {
     return NextResponse.json({ message: "Invalid signature" }, { status: 400 });
@@ -35,17 +36,27 @@ export async function POST(req: Request) {
       (session.client_reference_id as string | null) ||
       (session.metadata?.user_id as string | undefined);
 
+    const customerId =
+      typeof session.customer === "string"
+        ? session.customer
+        : session.customer?.id ?? null;
+
     if (userId) {
-      await supabaseAdmin.from("entitlements").upsert({
+      const { error } = await supabaseAdmin.from("entitlements").upsert({
         user_id: userId,
         unlocked: true,
-        stripe_customer_id: typeof session.customer === "string" ? session.customer : null,
+        stripe_customer_id: customerId,
         stripe_checkout_session_id: session.id,
         updated_at: new Date().toISOString(),
-        
       });
-      console.log("[WEBHOOK] completed for user:", userId);
 
+      if (error) {
+        console.error("[WEBHOOK] supabase upsert error:", error);
+      } else {
+        console.log("[WEBHOOK] completed for user:", userId, "customer:", customerId);
+      }
+    } else {
+      console.warn("[WEBHOOK] checkout.session.completed missing userId");
     }
   }
 
