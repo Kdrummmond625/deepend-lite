@@ -25,8 +25,7 @@ export async function POST(req: Request) {
       sig,
       process.env.STRIPE_WEBHOOK_SECRET!
     );
-  } catch (err) {
-    console.error("[WEBHOOK] Invalid signature:", err);
+  } catch {
     return NextResponse.json({ message: "Invalid signature" }, { status: 400 });
   }
 
@@ -37,41 +36,33 @@ export async function POST(req: Request) {
       (session.client_reference_id as string | null) ||
       (session.metadata?.user_id as string | undefined);
 
-    if (!userId) {
-      console.warn("[WEBHOOK] checkout.session.completed missing userId");
-      return NextResponse.json({ received: true });
-    }
-
-    // Customer can be a string id, a Customer object, or null (if Stripe didn’t create one)
     const customerId =
       typeof session.customer === "string"
         ? session.customer
         : session.customer?.id ?? null;
 
-    // Email is usually here for Checkout; fallback to customer_email
     const customerEmail =
-      session.customer_details?.email ?? session.customer_email ?? null;
+  session.customer_details?.email ??
+  session.customer_email ??
+  null;
 
-    const payload = {
-      user_id: userId,
-      unlocked: true,
-      stripe_customer_id: customerId, // keep if you still want it stored
-      stripe_customer_email: customerEmail, // requires a text column in entitlements
-      stripe_checkout_session_id: session.id,
-      updated_at: new Date().toISOString(),
-    };
-
-    const { error } = await supabaseAdmin.from("entitlements").upsert(payload);
-
-    if (error) {
-      console.error("[WEBHOOK] supabase upsert error:", error);
-    } else {
-      console.log("[WEBHOOK] completed:", {
-        userId,
-        customerId,
-        customerEmail,
-        sessionId: session.id,
+    if (userId) {
+      const { error } = await supabaseAdmin.from("entitlements").upsert({
+        user_id: userId,
+        unlocked: true,
+        stripe_customer_id: customerId,
+        stripe_customer_email: customerEmail,
+        stripe_checkout_session_id: session.id,
+        updated_at: new Date().toISOString(),
       });
+
+      if (error) {
+        console.error("[WEBHOOK] supabase upsert error:", error);
+      } else {
+        console.log("[WEBHOOK] completed for user:", userId, "customer:", customerId);
+      }
+    } else {
+      console.warn("[WEBHOOK] checkout.session.completed missing userId");
     }
   }
 
