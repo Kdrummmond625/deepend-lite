@@ -2,13 +2,13 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Deep End Lite",
+    name: "Deep End",
     short_name: "Deep End",
     description: "A conversation card game experience.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0a0a0a",
-    theme_color: "#0a0a0a",
+    background_color: "#0b1914",
+    theme_color: "#0b1914",
     icons: [
       {
         src: "/icon-192.png",
