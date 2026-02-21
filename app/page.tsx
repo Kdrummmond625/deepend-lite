@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 type HowTab = "ways" | "steps" | "types";
 
 export default function Home() {
-  const supportingLine = "Say the honest answer first";
+  const supportingLine = "Who will you play with ?";
 
   // Modal state — unchanged
   const [howOpen, setHowOpen] = useState(false);

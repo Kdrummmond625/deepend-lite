@@ -143,7 +143,7 @@ export default function PlayPage() {
         {/* PAGE HEADER */}
         <header className="pt-14">
           <div
-            className="text-[9px] tracking-[0.2em] uppercase text-[#5e5648]"
+            className="text-[9px] tracking-[0.2em] uppercase text-[#5e5648] mt-10 mb-4"
             style={{ fontFamily: "'DM Mono', monospace" }}
           >
             Choose your deck
