@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 type HowTab = "ways" | "steps" | "types";
 
 export default function Home() {
-  const supportingLine = "Who will you play with ?";
+  const supportingLine = "A Digital Conversation game";
 
   // Modal state — unchanged
   const [howOpen, setHowOpen] = useState(false);
@@ -406,9 +406,9 @@ export default function Home() {
                 {howTab === "ways" && (
                   <div className="flex flex-col gap-2 pt-4">
                     {[
-                      { mode: "Solo", desc: "Use the cards on your own. Same questions, just you." },
-                      { mode: "2 Players", desc: "One conversation, two perspectives." },
-                      { mode: "3+ Players", desc: "More people, more answers on the same card." },
+                      { mode: "Solo", desc: "Some questions dont need an audience" },
+                      { mode: "2 Players", desc: "Same card, two answers, one gap between them" },
+                      { mode: "3+ Players", desc: "The more people in the room, the more you realize you've all been living differently" },
                     ].map(({ mode, desc }) => (
                       <div
                         key={mode}

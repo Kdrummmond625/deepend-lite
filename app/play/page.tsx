@@ -194,7 +194,7 @@ export default function PlayPage() {
                   >
                     {/* left rust bar — appears on hover */}
                     <div
-                      className="absolute left-0 top-[15%] bottom-[15%] w-[2px] rounded-full opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                      className="absolute left-0 top-[15%] bottom-[15%] w-0.5 rounded-full opacity-0 transition-opacity duration-200 group-hover:opacity-100"
                       style={{
                         background:
                           "linear-gradient(180deg, transparent, #c04030, transparent)",
@@ -235,7 +235,7 @@ export default function PlayPage() {
                           fontFamily: "'DM Mono', monospace",
                         }}
                       >
-                        Open
+                        Unlocked
                       </div>
                       <span
                         className="text-[15px] text-[#5e5648] transition-all duration-200 group-hover:translate-x-1 group-hover:text-[#d45040]"
