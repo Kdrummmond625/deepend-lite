@@ -59,99 +59,48 @@ export default function PaywallClient() {
   }
 
   return (
-    <main
-      className="relative min-h-dvh overflow-hidden text-[#e8dcc0]"
-      style={{ background: "#0b1914" }}
-    >
-      {/* ── BACKGROUND ── */}
-      <div className="pointer-events-none fixed inset-0 z-0">
-        <div className="absolute inset-0" style={{ background: "#0b1914" }} />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 80% 45% at 50% 0%, rgba(192,64,48,.12) 0%, transparent 55%)",
-          }}
-        />
-        <svg className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <pattern id="topo-pw" x="0" y="0" width="800" height="320" patternUnits="userSpaceOnUse">
-              <g stroke="rgba(232,220,192,1)" strokeWidth="0.65" fill="none">
-                <path d="M-20,40  C60,20  160,15  280,28  C400,41  500,55  620,42  C720,31  780,20  820,35" />
-                <path d="M-20,65  C65,47  165,41  285,54  C405,67  502,79  622,66  C722,55  782,44  820,59" />
-                <path d="M-20,90  C68,74  168,67  288,80  C408,93  504,103 624,90  C724,79  784,68  820,83" />
-                <path d="M-20,115 C71,101 171,93  291,106 C411,119 506,127 626,114 C726,103 786,92  820,107" />
-                <path d="M-20,140 C74,128 174,119 294,132 C414,145 508,151 628,138 C728,127 788,116 820,131" />
-                <path d="M-20,165 C77,155 177,145 297,158 C417,171 510,175 630,162 C730,151 790,140 820,155" />
-                <path d="M80,60 C118,38 178,44 214,68 C250,92 248,124 218,134 C188,144 142,132 110,106 C78,80 52,80 80,60Z" opacity="0.6"/>
-                <path d="M460,140 C494,120 534,126 554,148 C574,170 568,198 542,206 C516,214 482,200 462,176 C442,152 434,158 460,140Z" opacity="0.5"/>
-              </g>
-            </pattern>
-            <radialGradient id="pw-dim" cx="50%" cy="50%" r="50%">
-              <stop offset="0%"   stopColor="white" stopOpacity="0.1" />
-              <stop offset="100%" stopColor="white" stopOpacity="1"   />
-            </radialGradient>
-            <mask id="topo-pw-mask">
-              <rect width="100%" height="100%" fill="url(#pw-dim)" />
-            </mask>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#topo-pw)" opacity="0.14" mask="url(#topo-pw-mask)" />
-        </svg>
-        <div
-          className="absolute inset-0 opacity-[0.045] mix-blend-overlay"
-          style={{ backgroundImage: "url(/grain.png)", backgroundRepeat: "repeat", backgroundSize: "320px 320px" }}
-        />
-      </div>
+    <main className="relative min-h-dvh overflow-hidden flex flex-col justify-center" style={{ background: "var(--cream)" }}>
 
-      {/* ── CONTENT ── */}
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-2xl flex-col justify-center px-8 py-16 sm:px-12">
+      {/* Noise dots */}
+      <div className="pointer-events-none fixed inset-0 z-0" style={{
+        backgroundImage: "radial-gradient(circle, rgba(26,18,0,0.04) 1px, transparent 1px)",
+        backgroundSize: "20px 20px",
+      }} />
 
-        <div
-          className="mb-4 text-[9px] tracking-[0.22em] uppercase text-[#5e5648]"
-          style={{ fontFamily: "'DM Mono', monospace" }}
-        >
+      {/* Big BG text */}
+      <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-0 overflow-hidden select-none" style={{
+        fontFamily: "'Bebas Neue', sans-serif", fontSize: "60vw", lineHeight: "0.85",
+        color: "rgba(26,18,0,0.04)", letterSpacing: "-0.02em",
+      }}>DE</div>
+
+      <div className="relative z-10 mx-auto w-full max-w-2xl px-7 py-16">
+
+        <div style={{ fontFamily: "'DM Mono', monospace", fontSize: "9px", letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--mist)", marginBottom: "12px" }}>
           Full access
         </div>
 
-        <h1
-          className="mb-2 leading-[0.92] tracking-[-0.02em] text-[#e8dcc0]"
-          style={{
-            fontFamily: "'Fraunces', serif",
-            fontSize: "clamp(36px, 8vw, 48px)",
-            fontWeight: 800,
-          }}
-        >
-          This deck opens
-          <br />with full access
+        <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "clamp(44px, 11vw, 56px)", lineHeight: "0.92", letterSpacing: "0.01em", color: "var(--ink)", marginBottom: "6px" }}>
+          This deck opens<br />with full access
         </h1>
-        <p className="mb-8 text-[14px] leading-relaxed text-[#5e5648]">
+        <p className="mb-6 text-[14px] font-semibold" style={{ fontFamily: "'Barlow Condensed', sans-serif", color: "var(--mist)" }}>
           One-time unlock. Every deck, no subscription.
         </p>
 
-        {/* locked decks preview */}
-        <div className="mb-6 rounded-2xl border border-[#e8dcc0]/7 bg-[#e8dcc0]/3 p-5">
-          <div
-            className="mb-4 text-[9px] tracking-[0.2em] uppercase text-[#5e5648]"
-            style={{ fontFamily: "'DM Mono', monospace" }}
-          >
+        {/* Locked decks list */}
+        <div className="mb-5 rounded-2xl p-5" style={{ background: "white", border: "1.5px solid rgba(26,18,0,0.08)", boxShadow: "0 2px 0 rgba(26,18,0,0.05)" }}>
+          <div style={{ fontFamily: "'DM Mono', monospace", fontSize: "9px", letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--mist)", marginBottom: "14px" }}>
             Unlocks 5 remaining decks
           </div>
-          <div className="flex flex-col gap-[10px]">
+          <div className="flex flex-col gap-3">
             {LOCKED_DECKS.map((deck, i) => (
               <div key={deck} className="flex items-center gap-3">
-                <div
-                  className="w-6 shrink-0 leading-none text-[#c49a40]/20"
-                  style={{ fontFamily: "'Fraunces', serif", fontSize: "22px", fontWeight: 300 }}
-                >
+                <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "20px", color: "rgba(26,18,0,0.1)", width: "24px", flexShrink: 0, lineHeight: 1 }}>
                   {i + 2}
                 </div>
-                <div
-                  className="flex-1 text-[15px] font-semibold text-[#e8dcc0]/45"
-                  style={{ fontFamily: "'Fraunces', serif" }}
-                >
+                <div className="flex-1 text-[15px] font-bold" style={{ fontFamily: "'Barlow Condensed', sans-serif", color: "rgba(26,18,0,0.35)" }}>
                   {deck}
                 </div>
-                <svg width="10" height="12" viewBox="0 0 12 14" fill="none" className="shrink-0 text-[#e8dcc0]/15">
+                <svg width="10" height="12" viewBox="0 0 12 14" fill="none" style={{ flexShrink: 0, color: "rgba(26,18,0,0.15)" }}>
                   <rect x="1" y="6" width="10" height="7" rx="2" stroke="currentColor" strokeWidth="1.2"/>
                   <path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
                 </svg>
@@ -162,10 +111,7 @@ export default function PaywallClient() {
 
         <div className="flex flex-col gap-3">
           {authState === "signed_out" && (
-            <Link
-              href={`/login?from=${encodeURIComponent(returnToPaywall)}`}
-              className="flex w-full items-center justify-center rounded-full border border-[#e8dcc0]/12 bg-[#e8dcc0]/4 py-[17px] text-[13px] font-semibold tracking-[0.04em] uppercase text-[#a89e84] transition-all hover:border-[#e8dcc0]/22 hover:text-[#e8dcc0]"
-            >
+            <Link href={`/login?from=${encodeURIComponent(returnToPaywall)}`} className="flex w-full items-center justify-center rounded-full py-4 border cursor-pointer" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "18px", letterSpacing: "0.06em", borderColor: "rgba(26,18,0,0.12)", background: "white", color: "var(--ink)", boxShadow: "0 2px 0 rgba(26,18,0,0.05)" }}>
               Sign in to unlock
             </Link>
           )}
@@ -174,16 +120,13 @@ export default function PaywallClient() {
             type="button"
             onClick={unlock}
             disabled={loading || authState === "loading"}
-            className="w-full rounded-full border border-[#c04030] bg-[#c04030] py-[18px] text-[14px] font-bold tracking-[0.08em] uppercase text-[#e8dcc0] transition-all disabled:opacity-40 active:translate-y-px hover:-translate-y-0.5"
-            style={{ boxShadow: "0 6px 24px rgba(192,64,48,.3), inset 0 1px 0 rgba(255,255,255,.1)" }}
+            className="w-full rounded-full py-5 border-none cursor-pointer disabled:opacity-40 active:translate-y-px"
+            style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "22px", letterSpacing: "0.08em", background: "var(--orange)", color: "white", boxShadow: "0 4px 0 rgba(200,60,0,0.25)", transition: "all 0.15s" }}
           >
             {loading ? "Opening checkout…" : "Unlock full access"}
           </button>
 
-          <Link
-            href={backTo}
-            className="flex w-full items-center justify-center rounded-full border border-[#e8dcc0]/10 bg-transparent py-[16px] text-[13px] font-semibold tracking-[0.04em] uppercase text-[#a89e84] transition-all hover:border-[#e8dcc0]/22 hover:text-[#e8dcc0]"
-          >
+          <Link href={backTo} className="flex w-full items-center justify-center rounded-full py-4 border cursor-pointer" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: "18px", letterSpacing: "0.06em", borderColor: "rgba(26,18,0,0.12)", background: "transparent", color: "var(--mist)" }}>
             Back to decks
           </Link>
         </div>

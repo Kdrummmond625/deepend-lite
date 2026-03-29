@@ -1,2 +1,55 @@
 @import "../node_modules/tailwindcss/index.css";
 
+
+:root {
+  --yellow:     #FFD447;
+  --orange:     #FF5C1A;
+  --coral:      #FF3D5A;
+  --ink:        #1A1200;
+  --cream:      #FFF8ED;
+  --warm-white: #FFFDF7;
+  --mist:       #8a7a60;
+
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-condensed: 'Barlow Condensed', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+
+  --radius: 20px;
+}
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-condensed);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  overflow-x: hidden;
+}
+
+/* Grain overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("/grain.png");
+  background-repeat: repeat;
+  background-size: 280px 280px;
+  opacity: 0.04;
+  mix-blend-mode: multiply;
+  z-index: 0;
+}
+
+#__next, main, .container {
+  position: relative;
+  z-index: 1;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
